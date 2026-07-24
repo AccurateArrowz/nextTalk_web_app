@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { refreshTokenCookieName } from "@config/cookies.js";
 import { authService } from "@features/auth/auth.service.js";
 import type { LoginUserInput, RegisterUserInput } from "@nexttalk/shared";
+import { sendSuccess } from "@utils/response.js";
 
 function setRefreshTokenCookie(res: Response, token: string) {
   res.cookie(refreshTokenCookieName, token, {
@@ -43,11 +44,12 @@ export async function register(
   try {
     const result = await authService.register(req.body);
     setRefreshTokenCookie(res, authService.generateRefreshToken(result.user.id, result.user.email));
-    res.status(201).json({
-      message: result.message,
-      user: result.user,
-      accessToken: result.accessToken
-    });
+    sendSuccess(
+      res,
+      { user: result.user, accessToken: result.accessToken },
+      result.message,
+      201
+    );
   } catch (error) {
     next(error);
   }
@@ -61,11 +63,12 @@ export async function login(
   try {
     const result = await authService.login(req.body);
     setRefreshTokenCookie(res, authService.generateRefreshToken(result.user.id, result.user.email));
-    res.status(200).json({
-      message: result.message,
-      user: result.user,
-      accessToken: result.accessToken
-    });
+    sendSuccess(
+      res,
+      { user: result.user, accessToken: result.accessToken },
+      result.message,
+      200
+    );
   } catch (error) {
     next(error);
   }
@@ -74,7 +77,7 @@ export async function login(
 export async function logout(req: Request, res: Response, next: NextFunction) {
   try {
     clearRefreshTokenCookie(res);
-    res.status(200).json({ message: "Logout successful" });
+    sendSuccess(res, null, "Logout successful", 200);
   } catch (error) {
     next(error);
   }
@@ -92,11 +95,12 @@ export async function refresh(req: Request, res: Response, next: NextFunction) {
 
     const result = await authService.refreshFromToken(refreshToken);
     setRefreshTokenCookie(res, authService.generateRefreshToken(result.user.id, result.user.email));
-    res.status(200).json({
-      message: result.message,
-      user: result.user,
-      accessToken: result.accessToken
-    });
+    sendSuccess(
+      res,
+      { user: result.user, accessToken: result.accessToken },
+      result.message,
+      200
+    );
   } catch (error) {
     clearRefreshTokenCookie(res);
     next(error);

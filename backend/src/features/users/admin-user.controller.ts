@@ -1,6 +1,7 @@
 import type { NextFunction, Response } from "express";
 import type { AuthenticatedRequest } from "@middleware/require-auth.js";
 import { userService } from "@features/users/user.service.js";
+import { sendPaginated, sendSuccess } from "@utils/response.js";
 
 function parsePagination(value: unknown, fallback: number) {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -28,7 +29,7 @@ export async function listAdminUsers(req: AuthenticatedRequest, res: Response, n
       search: parseSearch(req.query.search)
     });
 
-    res.status(200).json(result);
+    sendPaginated(res, result.data, result.pagination);
   } catch (error) {
     next(error);
   }
@@ -37,7 +38,7 @@ export async function listAdminUsers(req: AuthenticatedRequest, res: Response, n
 export async function getAdminUser(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
     const result = await userService.getUserById(parseId(req.params.id));
-    res.status(200).json({ data: result });
+    sendSuccess(res, result);
   } catch (error) {
     next(error);
   }
@@ -46,7 +47,7 @@ export async function getAdminUser(req: AuthenticatedRequest, res: Response, nex
 export async function createAdminUser(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
     const result = await userService.createUser(req.body);
-    res.status(201).json({ data: result, message: "User created successfully" });
+    sendSuccess(res, result, "User created successfully", 201);
   } catch (error) {
     next(error);
   }
@@ -55,7 +56,7 @@ export async function createAdminUser(req: AuthenticatedRequest, res: Response, 
 export async function updateAdminUser(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
     const result = await userService.updateUser(parseId(req.params.id), req.body);
-    res.status(200).json({ data: result, message: "User updated successfully" });
+    sendSuccess(res, result, "User updated successfully");
   } catch (error) {
     next(error);
   }
@@ -64,7 +65,7 @@ export async function updateAdminUser(req: AuthenticatedRequest, res: Response, 
 export async function deleteAdminUser(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
     await userService.deleteUser(parseId(req.params.id));
-    res.status(200).json({ message: "User deleted successfully" });
+    sendSuccess(res, null, "User deleted successfully");
   } catch (error) {
     next(error);
   }

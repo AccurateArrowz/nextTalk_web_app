@@ -31,7 +31,7 @@ Required environment variables are defined in `src/config/env.ts`, including `PO
 ## Conventions
 
 - Keep route handlers thin and push business logic into services.
-- Use shared schemas for request validation in controllers.
+<!-- - Use shared schemas for request validation in controllers. -->
 - Preserve existing feature folder names and route prefixes when adding endpoints.
 
 ## Naming Conventions

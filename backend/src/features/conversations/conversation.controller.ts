@@ -1,7 +1,7 @@
 import type { NextFunction, Response } from "express";
 import type { AuthenticatedRequest } from "@middleware/require-auth.js";
 import { conversationService } from "@features/conversations/conversation.service.js";
-import { sendSuccess } from "@utils/response.js";
+import { sendError, sendSuccess } from "@utils/response.js";
 
 function getParamValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -23,10 +23,7 @@ export async function createConversation(
 
     if (type === "direct") {
       if (!targetUserId) {
-        res.status(400).json({
-          success: false,
-          message: "targetUserId is required for direct conversations"
-        });
+        sendError(res, "targetUserId is required for direct conversations", 400);
         return;
       }
       const conversation = await conversationService.getOrCreateDirect(
@@ -39,10 +36,7 @@ export async function createConversation(
 
     // group
     if (!name || !participantIds || !Array.isArray(participantIds)) {
-      res.status(400).json({
-        success: false,
-        message: "name and participantIds are required for group conversations"
-      });
+      sendError(res, "name and participantIds are required for group conversations", 400);
       return;
     }
 
@@ -96,7 +90,7 @@ export async function inviteParticipant(
   try {
     const { userId: targetUserId } = req.body as { userId?: string };
     if (!targetUserId) {
-      res.status(400).json({ success: false, message: "userId is required" });
+      sendError(res, "userId is required", 400);
       return;
     }
     const conversation = await conversationService.inviteParticipant(
@@ -137,10 +131,7 @@ export async function updateConversationSettings(
   try {
     const { allowHistoryForNewMembers } = req.body as { allowHistoryForNewMembers?: boolean };
     if (typeof allowHistoryForNewMembers !== "boolean") {
-      res.status(400).json({
-        success: false,
-        message: "allowHistoryForNewMembers (boolean) is required"
-      });
+      sendError(res, "allowHistoryForNewMembers (boolean) is required", 400);
       return;
     }
     const conversation = await conversationService.toggleHistoryAccess(

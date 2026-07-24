@@ -1,7 +1,7 @@
 import type { NextFunction, Response } from "express";
 import type { AuthenticatedRequest } from "@middleware/require-auth.js";
 import { friendshipService } from "@features/friendships/friendship.service.js";
-import { sendSuccess } from "@utils/response.js";
+import { sendError, sendSuccess } from "@utils/response.js";
 
 function getParamValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -16,7 +16,7 @@ export async function sendFriendRequest(
   try {
     const { recipientId } = req.body as { recipientId?: string };
     if (!recipientId) {
-      res.status(400).json({ success: false, message: "recipientId is required" });
+      sendError(res, "recipientId is required", 400);
       return;
     }
     const friendship = await friendshipService.sendRequest(
@@ -38,10 +38,7 @@ export async function respondToFriendRequest(
   try {
     const { action } = req.body as { action?: "accept" | "decline" };
     if (action !== "accept" && action !== "decline") {
-      res.status(400).json({
-        success: false,
-        message: "action must be 'accept' or 'decline'"
-      });
+      sendError(res, "action must be 'accept' or 'decline'", 400);
       return;
     }
     const friendship = await friendshipService.respondToRequest(
@@ -127,7 +124,7 @@ export async function blockUser(
   try {
     const { targetId } = req.body as { targetId?: string };
     if (!targetId) {
-      res.status(400).json({ success: false, message: "targetId is required" });
+      sendError(res, "targetId is required", 400);
       return;
     }
     await friendshipService.blockUser(req.authUserId as string, targetId);

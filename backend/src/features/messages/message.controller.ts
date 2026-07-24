@@ -1,7 +1,7 @@
 import type { NextFunction, Response } from "express";
 import type { AuthenticatedRequest } from "@middleware/require-auth.js";
 import { messageService } from "@features/messages/message.service.js";
-import { sendSuccess } from "@utils/response.js";
+import { sendError, sendSuccess } from "@utils/response.js";
 
 function getParamValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -20,7 +20,7 @@ export async function sendMessage(
     };
 
     if (!content || content.trim() === "") {
-      res.status(400).json({ success: false, message: "content is required" });
+      sendError(res, "content is required", 400);
       return;
     }
 

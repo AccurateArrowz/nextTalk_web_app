@@ -5,8 +5,7 @@ import morgan from "morgan";
 import path from "node:path";
 import { notFoundHandler } from "@middleware/notFoundHandler.js";
 import { errorHandler } from "@middleware/errorHandler.js";
-import { env } from "@config/env.js";
-import { apiRouter } from "@routes/index.js";
+import { sendSuccess } from "@utils/response.js";
 
 export function createApp() {
   const app = express();
@@ -31,7 +30,7 @@ export function createApp() {
   app.use(morgan("dev"));
 
   app.get("/health", (_req, res) => {
-    res.status(200).json({
+    sendSuccess(res, {
       status: "ok",
       uptime: process.uptime()
     });

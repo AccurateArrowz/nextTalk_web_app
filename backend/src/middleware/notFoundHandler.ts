@@ -1,8 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
+import { sendError } from "@utils/response.js";
 
 export function notFoundHandler(_req: Request, res: Response, _next: NextFunction) {
-  res.status(404).json({
-    success: false,
-    message: "Route not found"
-  });
+  sendError(res, "Route not found", 404);
 }
