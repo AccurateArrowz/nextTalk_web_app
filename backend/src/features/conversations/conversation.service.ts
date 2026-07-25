@@ -7,91 +7,6 @@ import type {
   IConversation} from "@features/conversations/conversation.types.js";
 import type { Message } from "@features/messages/message.types.js";
 
-interface ConversationParticipantDoc {
-  userId: Types.ObjectId | string;
-  role: "admin" | "member";
-  joinedAt?: Date;
-  visibleFrom?: Date | null;
-}
-
-interface ConversationLastMessageDoc {
-  text?: string | null;
-  senderId?: Types.ObjectId | string | null;
-  sentAt?: Date | null;
-}
-
-interface ConversationDocLike {
-  _id: Types.ObjectId | string;
-  type?: IConversation["type"];
-  name?: string | null;
-  avatarUrl?: string | null;
-  allowHistoryForNewMembers?: boolean;
-  participants?: ConversationParticipantDoc[];
-  lastMessage?: ConversationLastMessageDoc | null;
-  createdAt?: Date;
-  updatedAt?: Date;
-}
-
-interface MessageReadByDoc {
-  userId: Types.ObjectId | string;
-  readAt?: Date;
-}
-
-interface MessageDocLike {
-  _id: Types.ObjectId | string;
-  conversationId: Types.ObjectId | string;
-  senderId: Types.ObjectId | string;
-  type: Message["type"];
-  content: string;
-  readBy?: MessageReadByDoc[];
-  deletedAt?: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function toConversationDto(doc: any): IConversation {
-  return {
-    id: doc._id.toString(),
-    type: doc.type ?? "direct",
-    name: doc.name ?? null,
-    avatarUrl: doc.avatarUrl ?? null,
-    allowHistoryForNewMembers: doc.allowHistoryForNewMembers ?? false,
-    participants: (doc.participants ?? []).map((p: any) => ({
-      userId: p.userId.toString(),
-      role: p.role,
-      joinedAt: p.joinedAt?.toISOString() ?? new Date().toISOString(),
-      visibleFrom: p.visibleFrom ? p.visibleFrom.toISOString() : null
-    })),
-    lastMessage: doc.lastMessage?.sentAt
-      ? {
-          text: doc.lastMessage.text ?? null,
-          senderId: doc.lastMessage.senderId?.toString() ?? null,
-          sentAt: doc.lastMessage.sentAt.toISOString()
-        }
-      : null,
-    createdAt: (doc.createdAt ?? new Date()).toISOString(),
-    updatedAt: (doc.updatedAt ?? new Date()).toISOString()
-  };
-}
-
-function toMessageDto(doc: any): Message {
-  return {
-    id: doc._id.toString(),
-    conversationId: doc.conversationId.toString(),
-    senderId: doc.senderId.toString(),
-    type: doc.type,
-    content: doc.content,
-    readBy: (doc.readBy ?? []).map((r: any) => ({
-      userId: r.userId.toString(),
-      readAt: r.readAt?.toISOString() ?? new Date().toISOString()
-    })),
-    deletedAt: doc.deletedAt ? doc.deletedAt.toISOString() : null,
-    createdAt: doc.createdAt.toISOString(),
-    updatedAt: doc.updatedAt.toISOString()
-  };
-}
 
 // ─── Service ─────────────────────────────────────────────────────────────────
 
@@ -137,7 +52,7 @@ class ConversationService {
       allowHistoryForNewMembers: false
     });
 
-    return toConversationDto(conversation);
+    return conversation;
   }
 
   /**
@@ -181,7 +96,7 @@ class ConversationService {
       });
     }
 
-    return toConversationDto(conversation);
+    return conversation;
   }
 
   /** Return all conversations the user is a participant in, newest first. */
@@ -190,7 +105,7 @@ class ConversationService {
       "participants.userId": userId
     }).sort({ updatedAt: -1 });
 
-    return conversations.map(toConversationDto);
+    return conversations;
   }
 
   /** Get a single conversation by ID (must be a participant). */
@@ -206,7 +121,7 @@ class ConversationService {
       throw err;
     }
 
-    return toConversationDto(conversation);
+    return conversation;
   }
 
   /**
@@ -255,7 +170,7 @@ class ConversationService {
     });
 
     await conversation.save();
-    return toConversationDto(conversation);
+    return conversation;
   }
 
   /**
@@ -301,7 +216,7 @@ class ConversationService {
     }
 
     await conversation.save();
-    return toConversationDto(conversation);
+    return conversation;
   }
 
   /**
@@ -334,7 +249,7 @@ class ConversationService {
     }
 
     await conversation.save();
-    return toConversationDto(conversation);
+    return conversation;
   }
 
   /**
@@ -394,7 +309,7 @@ class ConversationService {
     const page = messages.slice(0, limit);
 
     return {
-      messages: page.map(toMessageDto),
+      messages: page,
       hasMore
     };
   }

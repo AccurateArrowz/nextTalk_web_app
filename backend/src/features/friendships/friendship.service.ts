@@ -7,17 +7,6 @@ import type {
 } from "@features/friendships/friendship.types.js";
 
 class FriendshipService {
-  private toDto(doc: any): Friendship {
-    return {
-      id: doc._id.toString(),
-      userId: doc.userId.toString(),
-      friendId: doc.friendId.toString(),
-      status: doc.status,
-      requestedBy: doc.requestedBy.toString(),
-      createdAt: doc.createdAt.toISOString(),
-      updatedAt: doc.updatedAt.toISOString()
-    };
-  }
 
   /** Send a friend request from senderId → recipientId */
   async sendRequest(senderId: string, recipientId: string): Promise<Friendship> {
@@ -67,7 +56,7 @@ class FriendshipService {
       requestedBy: senderId
     });
 
-    return this.toDto(friendship);
+    return friendship;
   }
 
   async areFriends(userId: string, friendId: string): Promise<boolean> {
@@ -119,12 +108,12 @@ class FriendshipService {
     if (action === "accept") {
       friendship.status = "accepted";
       await friendship.save();
-      return this.toDto(friendship);
+      return friendship;
     }
 
     // decline → delete the record
     await FriendshipModel.findByIdAndDelete(friendshipId);
-    return this.toDto(friendship); // return the old state for confirmation
+    return friendship; // return the old state for confirmation
   }
 
   /** List accepted friends for a user, hydrated with public profile info */

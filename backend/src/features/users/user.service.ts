@@ -1,48 +1,46 @@
 import bcrypt from "bcryptjs";
 import { userRepository } from "@features/users/user.repository.js";
-import type {
-  AdminCreateUserInput,
-  AdminUpdateUserInput,
-  AdminUserListResponse,
-  PublicUser,
-  UpdatePasswordInput,
-  UpdateUserProfile,
-  UserProfile
-} from "@nexttalk/shared";
+import type { IUser, PublicUser, UpdateUserProfile } from "./user.types.js"; 
+
+export interface UpdatePasswordInput {
+  currentPassword?: string;
+  newPassword?: string;
+}
+
+export interface AdminCreateUserInput {
+  username: string;
+  email: string;
+  password: string;
+  role?: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  avatarUrl?: string | null;
+  status?: any;
+}
+
+export interface AdminUpdateUserInput {
+  username?: string;
+  email?: string;
+  password?: string;
+  role?: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  avatarUrl?: string | null;
+  status?: any;
+}
+
+export interface AdminUserListResponse {
+  data: IUser[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
 
 class UserService {
-  private toProfileDto(user: any): UserProfile {
-    const id = user.id ?? user._id?.toString() ?? "";
-
-    return {
-      id,
-      username: user.username,
-      email: user.email,
-      role: user.role ?? "user",
-      firstName: user.firstName ?? null,
-      lastName: user.lastName ?? null,
-      avatarUrl: user.avatarUrl ?? null,
-      focusMode: user.focusMode ?? false,
-      status: {
-        state: user.status?.state ?? "offline",
-        lastSeenAt: user.status?.lastSeenAt?.toISOString() ?? new Date().toISOString()
-      }
-    };
-  }
-
-  private toPublicDto(user: any): PublicUser {
-    const id = user.id ?? user._id?.toString() ?? "";
-    return {
-      id,
-      username: user.username,
-      firstName: user.firstName ?? null,
-      lastName: user.lastName ?? null,
-      avatarUrl: user.avatarUrl ?? null,
-      status: { state: user.status?.state ?? "offline" }
-    };
-  }
-
-  async getMe(userId: string): Promise<UserProfile> {
+  async getMe(userId: string): Promise<IUser> {
     const user = await userRepository.findById(userId);
 
     if (!user) {
@@ -51,10 +49,10 @@ class UserService {
       throw error;
     }
 
-    return this.toProfileDto(user);
+    return user;
   }
 
-  async updateMe(userId: string, input: UpdateUserProfile): Promise<UserProfile> {
+  async updateMe(userId: string, input: UpdateUserProfile): Promise<IUser> {
     const existingUser = await userRepository.findById(userId);
 
     if (!existingUser) {
@@ -81,7 +79,7 @@ class UserService {
       throw error;
     }
 
-    return this.toProfileDto(updatedUser);
+    return updatedUser;
   }
 
   async listUsers(input: { page: number; limit: number; search?: string }): Promise<AdminUserListResponse> {
@@ -109,12 +107,8 @@ class UserService {
     ]);
 
     return {
-      data: users.map((user) => ({
-        ...this.toProfileDto(user),
-        createdAt: user.createdAt.toISOString(),
-        updatedAt: user.updatedAt.toISOString()
-      })),
-      meta: {
+      data: users as any,
+      pagination: {
         page,
         limit,
         total,
@@ -123,7 +117,7 @@ class UserService {
     };
   }
 
-  async getUserById(userId: string): Promise<UserProfile & { createdAt: string; updatedAt: string }> {
+  async getUserById(userId: string): Promise<any> {
     const user = await userRepository.findById(userId);
 
     if (!user) {
@@ -132,14 +126,10 @@ class UserService {
       throw error;
     }
 
-    return {
-      ...this.toProfileDto(user),
-      createdAt: user.createdAt.toISOString(),
-      updatedAt: user.updatedAt.toISOString()
-    };
+    return user;
   }
 
-  async createUser(input: AdminCreateUserInput): Promise<UserProfile & { createdAt: string; updatedAt: string }> {
+  async createUser(input: AdminCreateUserInput): Promise<any> {
     const existingUser = await userRepository.findByEmail(input.email);
 
     if (existingUser) {
@@ -161,24 +151,20 @@ class UserService {
       username: input.username,
       email: input.email,
       password: hashedPassword,
-      role: input.role ?? "user",
+      role: (input.role as any) ?? "user",
       firstName: input.firstName ?? null,
       lastName: input.lastName ?? null,
       avatarUrl: input.avatarUrl ?? null,
       status: input.status
     });
 
-    return {
-      ...this.toProfileDto(user),
-      createdAt: user.createdAt.toISOString(),
-      updatedAt: user.updatedAt.toISOString()
-    };
+    return user;
   }
 
   async updateUser(
     userId: string,
     input: AdminUpdateUserInput
-  ): Promise<UserProfile & { createdAt: string; updatedAt: string }> {
+  ): Promise<any> {
     const existingUser = await userRepository.findById(userId);
 
     if (!existingUser) {
@@ -229,11 +215,7 @@ class UserService {
       throw error;
     }
 
-    return {
-      ...this.toProfileDto(updatedUser),
-      createdAt: updatedUser.createdAt.toISOString(),
-      updatedAt: updatedUser.updatedAt.toISOString()
-    };
+    return updatedUser;
   }
 
   async deleteUser(userId: string): Promise<void> {
@@ -253,6 +235,12 @@ class UserService {
     if (!user) {
       const error = new Error("User not found");
       (error as Error & { statusCode?: number }).statusCode = 404;
+      throw error;
+    }
+
+    if (!input.currentPassword || !input.newPassword) {
+      const error = new Error("Current password and new password are required");
+      (error as Error & { statusCode?: number }).statusCode = 400;
       throw error;
     }
 
@@ -307,11 +295,11 @@ class UserService {
       .limit(limit)
       .select("username firstName lastName avatarUrl status");
 
-    return users.map((u) => this.toPublicDto(u));
+    return users as any;
   }
 
   /** Toggle focus mode on / off for the authenticated user. */
-  async setFocusMode(userId: string, enabled: boolean): Promise<UserProfile> {
+  async setFocusMode(userId: string, enabled: boolean): Promise<IUser> {
     const user = await userRepository.updateById(userId, { focusMode: enabled } as any);
 
     if (!user) {
@@ -320,7 +308,7 @@ class UserService {
       throw error;
     }
 
-    return this.toProfileDto(user);
+    return user;
   }
 }
 

@@ -5,10 +5,6 @@ import fs from "node:fs";
 import type { AuthenticatedRequest } from "@middleware/require-auth.js";
 import { userService } from "@features/users/user.service.js";
 import { sendSuccess } from "@utils/response.js";
-import {
-  updatePasswordSchema,
-  updateUserProfileSchema
-} from "@nexttalk/shared";
 
 const uploadsDir = path.resolve(process.cwd(), "uploads");
 
@@ -55,7 +51,7 @@ export async function patchMe(req: AuthenticatedRequest, res: Response, next: Ne
   try {
     const file = req.file as Express.Multer.File | undefined;
     const avatarUrl = file ? `/uploads/${file.filename}` : undefined;
-    const input = updateUserProfileSchema.parse({ ...req.body, avatarUrl });
+    const input = { ...req.body, ...(avatarUrl ? { avatarUrl } : {}) };
     const result = await userService.updateMe(req.authUserId as string, input);
 
     sendSuccess(res, { user: result }, "Profile updated successfully");
@@ -66,7 +62,7 @@ export async function patchMe(req: AuthenticatedRequest, res: Response, next: Ne
 
 export async function updatePassword(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
-    const input = updatePasswordSchema.parse(req.body);
+    const input = req.body;
     await userService.updatePassword(req.authUserId as string, input);
     sendSuccess(res, null, "Password updated successfully");
   } catch (error) {

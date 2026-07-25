@@ -1,5 +1,6 @@
 import { Schema, model } from "mongoose";
 import type { UserDocument } from "@features/users/user.types.js";
+import { normalizeIdPlugin } from "@utils/normalize-id.plugin.js";
 
 const userSchema = new Schema<UserDocument>(
   {
@@ -30,5 +31,7 @@ const userSchema = new Schema<UserDocument>(
   },
   { timestamps: true }
 );
+
+userSchema.plugin(normalizeIdPlugin);
 
 export const UserModel = model<UserDocument>("User", userSchema);

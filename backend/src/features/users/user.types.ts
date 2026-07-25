@@ -26,7 +26,7 @@ export interface IUser {
 export type PrivateFields = 'password' | 'createdAt' | "updatedAt" | 'focusMode';
 export type PublicUser = Omit<IUser, PrivateFields >
 
-export type UpdateUserProfileSchema = {
+export type UpdateUserProfile = {
   [K in keyof PublicUser]?: PublicUser[K]
 }
 

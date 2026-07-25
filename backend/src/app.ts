@@ -6,6 +6,8 @@ import path from "node:path";
 import { notFoundHandler } from "@middleware/notFoundHandler.js";
 import { errorHandler } from "@middleware/errorHandler.js";
 import { sendSuccess } from "@utils/response.js";
+import { env } from "@config/env.js";
+import { apiRouter } from "./routes/index.js";
 
 export function createApp() {
   const app = express();

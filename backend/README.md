@@ -13,7 +13,7 @@ Express.js + TypeScript API for nextTalk. The backend is feature-based and now c
 
 ## Workspace & Contracts
 
-Shared Zod schemas live in `shared/src/` and are imported by the backend as `@nexttalk/shared`. Prefer inferred types from those schemas instead of handwritten DTO interfaces.
+The success and error response shape is defined in `shared/src/request.types.ts`;  Shared Zod schemas live in `shared/src/` and are imported by the backend as `@nexttalk/shared`. (right now only the auth schema is used for login and signup validation); ai - you do not need to look at other schemas in the shared package; 
 
 ## Commands
 
@@ -23,10 +23,16 @@ Run commands from `backend/`:
 - `npm run typecheck` - run TypeScript without emitting files
 - `npm run build` - compile to `dist/` and rewrite path aliases
 - `npm run start` - run the compiled server
+- `npm run test` - run all Jest tests
+- `npm run test:unit` - run unit tests only
+- `npm run test:integration` - run Supertest integration tests against MongoDB
+- `npm run test:coverage` - generate coverage reports
 
 ## Configuration
 
 Required environment variables are defined in `src/config/env.ts`, including `PORT`, `MONGO_URI`, `JWT_SECRET`, and `CLIENT_ORIGIN`. Keep secrets out of the repo and use cookies for refresh-token transport.
+
+For integration tests, define `MONGO_URI_TEST` and point it to a dedicated MongoDB test database. Jest loads `NODE_ENV=test`, reuses the same Express app factory, and connects to that test database before each integration suite.
 
 ## Conventions
 

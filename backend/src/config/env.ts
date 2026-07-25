@@ -28,7 +28,11 @@ function parseClientOrigins(value: string | undefined) {
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   port: Number.isFinite(port) ? port : 8000,
-  mongoUri: process.env.MONGO_URI,
+  mongoUri:
+    process.env.NODE_ENV === "test"
+      ? process.env.MONGO_URI_TEST
+      : process.env.MONGO_URI,
+  mongoUriTest: process.env.MONGO_URI_TEST,
   jwtSecret: requireEnv("JWT_SECRET"),
   jwtRefreshSecret: requireEnv("JWT_REFRESH_SECRET"),
   clientOrigins: parseClientOrigins(process.env.CLIENT_ORIGIN)

@@ -4,16 +4,14 @@ import crypto from "node:crypto";
 import { jwtConfig } from "@config/jwt.js";
 import { userRepository } from "@features/users/user.repository.js";
 import type {
-  AuthResponse,
   LoginUserInput,
-  RefreshResponse,
   RegisterUserInput
 } from "@nexttalk/shared";
 import { TokenPayload } from "./auth.types.js";
 
 
 class AuthService {
-  async register(input: RegisterUserInput): Promise<AuthResponse> {
+  async register(input: RegisterUserInput): Promise<any> {
     const existingUser = await userRepository.findByEmail(input.email);
 
     if (existingUser) {
@@ -59,7 +57,7 @@ class AuthService {
     };
   }
 
-  async login(input: LoginUserInput): Promise<AuthResponse> {
+  async login(input: LoginUserInput): Promise<any> {
     if (!input?.email || !input?.password) {
       const error = new Error("Email and password are required");
       (error as Error & { statusCode?: number }).statusCode = 400;
@@ -104,7 +102,7 @@ class AuthService {
     };
   }
 
-  async refreshFromToken(token: string): Promise<RefreshResponse> {
+  async refreshFromToken(token: string): Promise<any> {
     const payload = this.verifyRefreshToken(token);
     const user = await userRepository.findById(payload.sub);
 

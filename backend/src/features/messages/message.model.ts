@@ -1,4 +1,5 @@
 import { Schema, model } from "mongoose";
+import { normalizeIdPlugin } from "@utils/normalize-id.plugin.js";
 
 const messageSchema = new Schema<any>(
   {
@@ -9,6 +10,7 @@ const messageSchema = new Schema<any>(
 
     readBy: [
       {
+        _id: false,
         userId: { type: Schema.Types.ObjectId, ref: "User" },
         readAt: { type: Date, default: Date.now },
       },
@@ -18,6 +20,8 @@ const messageSchema = new Schema<any>(
   },
   { timestamps: true }
 );
+
+messageSchema.plugin(normalizeIdPlugin);
 
 // Paginating a conversation's message history in reverse-chronological order
 messageSchema.index({ conversationId: 1, createdAt: -1 });

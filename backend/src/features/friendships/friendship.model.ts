@@ -1,4 +1,5 @@
 import { Schema, model } from "mongoose";
+import { normalizeIdPlugin } from "@utils/normalize-id.plugin.js";
 
 const friendshipSchema = new Schema<any>(
   {
@@ -13,6 +14,8 @@ const friendshipSchema = new Schema<any>(
   },
   { timestamps: true }
 );
+
+friendshipSchema.plugin(normalizeIdPlugin);
 
 // "Get all my friends/requests" is a single indexed query
 friendshipSchema.index({ userId: 1, status: 1 });

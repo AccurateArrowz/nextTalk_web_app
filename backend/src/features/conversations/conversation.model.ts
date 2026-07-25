@@ -1,4 +1,5 @@
 import { Schema, model } from "mongoose";
+import { normalizeIdPlugin } from "@utils/normalize-id.plugin.js";
 
 const conversationSchema = new Schema<any>(
   {
@@ -11,6 +12,7 @@ const conversationSchema = new Schema<any>(
     participants: {
       type: [
         {
+          _id: false,
           userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
           role: { type: String, enum: ["admin", "member"], default: "member" },
           joinedAt: { type: Date, default: Date.now },
@@ -48,6 +50,8 @@ const conversationSchema = new Schema<any>(
   },
   { timestamps: true }
 );
+
+conversationSchema.plugin(normalizeIdPlugin);
 
 conversationSchema.pre("validate", function (next) {
   const participants = (this as any).participants as Array<{ userId: { toString(): string } }>;
