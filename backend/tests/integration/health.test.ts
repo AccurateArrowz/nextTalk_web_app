@@ -1,5 +1,5 @@
 import request from "supertest";
-import { createApp } from "../../src/app.js";
+import { createApp } from "../../src/app";
 
 const app = createApp();
 
@@ -11,10 +11,12 @@ describe("health integration", () => {
     expect(response.body).toMatchObject({
       success: true,
       data: {
-        status: "ok"
+        status: "ok",
+        service: "nexttalk-backend"
       }
     });
     expect(response.body.data.uptime).toEqual(expect.any(Number));
+    expect(response.body.data.timestamp).toEqual(expect.any(String));
   });
 
   it("returns the api health route", async () => {

@@ -1,10 +1,11 @@
-import { sendSuccess, sendError } from "../../src/utils/response.js";
+import { vi } from "vitest";
+import { sendSuccess, sendError } from "@utils/response.js";
 
 function createMockResponse() {
   const response: any = {};
 
-  response.status = jest.fn().mockReturnValue(response);
-  response.json = jest.fn().mockReturnValue(response);
+  response.status = vi.fn().mockReturnValue(response);
+  response.json = vi.fn().mockReturnValue(response);
 
   return response;
 }

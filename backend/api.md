@@ -332,7 +332,9 @@ limit=<number>
 ```json
 {
   "status": "ok",
-  "uptime": 123.456
+  "service": "nexttalk-backend",
+  "uptime": 123.456,
+  "timestamp": "2026-07-25T12:34:56.789Z"
 }
 ```
 

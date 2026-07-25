@@ -23,7 +23,7 @@ Run commands from `backend/`:
 - `npm run typecheck` - run TypeScript without emitting files
 - `npm run build` - compile to `dist/` and rewrite path aliases
 - `npm run start` - run the compiled server
-- `npm run test` - run all Jest tests
+- `npm run test` - run all Vitest tests
 - `npm run test:unit` - run unit tests only
 - `npm run test:integration` - run Supertest integration tests against MongoDB
 - `npm run test:coverage` - generate coverage reports
@@ -32,7 +32,7 @@ Run commands from `backend/`:
 
 Required environment variables are defined in `src/config/env.ts`, including `PORT`, `MONGO_URI`, `JWT_SECRET`, and `CLIENT_ORIGIN`. Keep secrets out of the repo and use cookies for refresh-token transport.
 
-For integration tests, define `MONGO_URI_TEST` and point it to a dedicated MongoDB test database. Jest loads `NODE_ENV=test`, reuses the same Express app factory, and connects to that test database before each integration suite.
+For integration tests, define `MONGO_URI_TEST` and point it to a dedicated MongoDB test database. Vitest loads `NODE_ENV=test`, reuses the same Express app factory, and connects to that test database before each integration suite.
 
 ## Conventions
 

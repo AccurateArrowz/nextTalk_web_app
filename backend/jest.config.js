@@ -4,6 +4,12 @@ const sharedProjectConfig = {
   testEnvironment: "node",
   testRunner: "jest-circus/runner",
   moduleNameMapper: {
+    "^@config/(.*)\\.js$": "<rootDir>/src/config/$1",
+    "^@features/(.*)\\.js$": "<rootDir>/src/features/$1",
+    "^@middleware/(.*)\\.js$": "<rootDir>/src/middleware/$1",
+    "^@routes/(.*)\\.js$": "<rootDir>/src/routes/$1",
+    "^@utils/(.*)\\.js$": "<rootDir>/src/utils/$1",
+    "^@/(.*)\\.js$": "<rootDir>/src/$1",
     "^@config/(.*)$": "<rootDir>/src/config/$1",
     "^@features/(.*)$": "<rootDir>/src/features/$1",
     "^@middleware/(.*)$": "<rootDir>/src/middleware/$1",

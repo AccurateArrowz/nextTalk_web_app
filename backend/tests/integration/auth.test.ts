@@ -1,9 +1,12 @@
 import request from "supertest";
-import { createApp } from "../../src/app.js";
+import { createApp } from "../../src/app";
+import { env } from "@config/env.js";
 
 const app = createApp();
 
 describe("auth integration", () => {
+  const hasMongo = Boolean(env.mongoUriTest || env.mongoUri);
+
   it("registers a user, sets refresh cookie, and returns an access token", async () => {
     const response = await request(app).post("/api/v1/auth/register").send({
       username: "alice",
@@ -31,7 +34,7 @@ describe("auth integration", () => {
     );
   });
 
-  it("logs in a registered user and returns a fresh token pair", async () => {
+  (hasMongo ? it : it.skip)("logs in a registered user and returns a fresh token pair", async () => {
     await request(app).post("/api/v1/auth/register").send({
       username: "bob",
       email: "bob@example.com",

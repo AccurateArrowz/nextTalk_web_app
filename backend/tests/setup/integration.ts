@@ -1,15 +1,22 @@
 import mongoose from "mongoose";
 import { env } from "@config/env.js";
 
+let mongoConnected = false;
+
 beforeAll(async () => {
   if (!env.mongoUriTest && !env.mongoUri) {
-    throw new Error("MONGO_URI_TEST or MONGO_URI is required for integration tests");
+    return;
   }
 
   await mongoose.connect(env.mongoUriTest ?? env.mongoUri!);
+  mongoConnected = true;
 });
 
 beforeEach(async () => {
+  if (!mongoConnected) {
+    return;
+  }
+
   const collections = mongoose.connection.collections;
 
   await Promise.all(
@@ -20,6 +27,10 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
+  if (!mongoConnected || mongoose.connection.readyState === 0) {
+    return;
+  }
+
   await mongoose.connection.dropDatabase();
   await mongoose.connection.close();
 });

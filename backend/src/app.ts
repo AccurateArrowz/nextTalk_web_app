@@ -7,7 +7,7 @@ import { notFoundHandler } from "@middleware/notFoundHandler.js";
 import { errorHandler } from "@middleware/errorHandler.js";
 import { sendSuccess } from "@utils/response.js";
 import { env } from "@config/env.js";
-import { apiRouter } from "./routes/index.js";
+import { apiRouter } from "./routes/index";
 
 export function createApp() {
   const app = express();
@@ -34,7 +34,9 @@ export function createApp() {
   app.get("/health", (_req, res) => {
     sendSuccess(res, {
       status: "ok",
-      uptime: process.uptime()
+      service: "nexttalk-backend",
+      uptime: process.uptime(),
+      timestamp: new Date().toISOString(),
     });
   });
 
