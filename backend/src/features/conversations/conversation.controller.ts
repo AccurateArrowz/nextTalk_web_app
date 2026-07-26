@@ -27,7 +27,7 @@ export async function createConversation(
         return;
       }
       const conversation = await conversationService.getOrCreateDirect(
-        req.authUserId as string,
+        req.userId as string,
         targetUserId
       );
       sendSuccess(res, { conversation });
@@ -40,7 +40,7 @@ export async function createConversation(
       return;
     }
 
-    const conversation = await conversationService.createGroup(req.authUserId as string, {
+    const conversation = await conversationService.createGroup(req.userId as string, {
       name,
       participantIds
     });
@@ -57,7 +57,7 @@ export async function listConversations(
   next: NextFunction
 ) {
   try {
-    const conversations = await conversationService.listForUser(req.authUserId as string);
+    const conversations = await conversationService.listForUser(req.userId as string);
     sendSuccess(res, { conversations });
   } catch (error) {
     next(error);
@@ -72,7 +72,7 @@ export async function getConversation(
 ) {
   try {
     const conversation = await conversationService.getById(
-      req.authUserId as string,
+      req.userId as string,
       getParamValue(req.params.id) as string
     );
     sendSuccess(res, { conversation });
@@ -94,7 +94,7 @@ export async function inviteParticipant(
       return;
     }
     const conversation = await conversationService.inviteParticipant(
-      req.authUserId as string,
+      req.userId as string,
       getParamValue(req.params.id) as string,
       targetUserId
     );
@@ -112,7 +112,7 @@ export async function removeParticipant(
 ) {
   try {
     const conversation = await conversationService.removeParticipant(
-      req.authUserId as string,
+      req.userId as string,
       getParamValue(req.params.id) as string,
       getParamValue(req.params.userId) as string
     );
@@ -135,7 +135,7 @@ export async function updateConversationSettings(
       return;
     }
     const conversation = await conversationService.toggleHistoryAccess(
-      req.authUserId as string,
+      req.userId as string,
       getParamValue(req.params.id) as string,
       allowHistoryForNewMembers
     );
@@ -160,7 +160,7 @@ export async function getMessages(
     const limit = req.query.limit ? Number(req.query.limit) : 50;
 
     const result = await conversationService.getMessages(
-      req.authUserId as string,
+      req.userId as string,
       getParamValue(req.params.id) as string,
       { before, limit }
     );

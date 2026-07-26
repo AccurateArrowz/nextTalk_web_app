@@ -66,7 +66,11 @@ This is common in private chat products because it avoids accidentally leaking p
 
 Socket events and HTTP endpoints must enforce the same membership rules. Joining a Socket.IO room should require current conversation membership, and message writes over HTTP should use the same participant checks as realtime behavior. Never trust a socket room subscription as authorization by itself.
 
-## 6. Index around access patterns
+## 6. Socket contracts must be explicit and client-friendly
+
+
+
+## 7. Index around access patterns
 
 Indexes should match common queries:
 
@@ -78,16 +82,15 @@ Indexes should match common queries:
 
 Add indexes alongside the model fields they support so future maintainers understand the read path.
 
-## 7. Keep DTOs intentionally small
+## 8. Keep DTOs intentionally small
 
 Return only fields the client needs. Public user search should not expose email. Conversation participants can include public profile data later, but password hashes, refresh/session tokens, and internal moderation state should never appear in normal client DTOs.
 
-## 8. Make state transitions idempotent where practical
+## 9. Make state transitions idempotent where practical
 
 Creating or opening a direct conversation should return the existing direct thread for the pair. Friend requests should clearly reject duplicates with `409 Conflict`. Read receipts should be safe to call more than once without duplicating entries.
 
-## 9. Prefer boring names and explicit flags
+## 10. Prefer boring names and explicit flags
 
 Names like `allowHistoryForNewMembers`, `visibleFrom`, `requestedBy`, and `directKey` are clear enough that a new engineer can infer the behavior. Avoid vague names such as `flag`, `data`, `meta2`, or `roomUserState`; unclear names are cheap to write and expensive to maintain.
-
 

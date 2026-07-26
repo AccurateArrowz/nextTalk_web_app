@@ -40,7 +40,7 @@ export const profileImageUpload = multer({
 
 export async function getMe(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
-    const result = await userService.getMe(req.authUserId as string);
+    const result = await userService.getMe(req.userId as string);
     sendSuccess(res, { user: result });
   } catch (error) {
     next(error);
@@ -52,7 +52,7 @@ export async function patchMe(req: AuthenticatedRequest, res: Response, next: Ne
     const file = req.file as Express.Multer.File | undefined;
     const avatarUrl = file ? `/uploads/${file.filename}` : undefined;
     const input = { ...req.body, ...(avatarUrl ? { avatarUrl } : {}) };
-    const result = await userService.updateMe(req.authUserId as string, input);
+    const result = await userService.updateMe(req.userId as string, input);
 
     sendSuccess(res, { user: result }, "Profile updated successfully");
   } catch (error) {
@@ -63,7 +63,7 @@ export async function patchMe(req: AuthenticatedRequest, res: Response, next: Ne
 export async function updatePassword(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
     const input = req.body;
-    await userService.updatePassword(req.authUserId as string, input);
+    await userService.updatePassword(req.userId as string, input);
     sendSuccess(res, null, "Password updated successfully");
   } catch (error) {
     next(error);
@@ -73,7 +73,7 @@ export async function updatePassword(req: AuthenticatedRequest, res: Response, n
 export async function searchUsers(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
     const q = (req.query.q as string | undefined) ?? "";
-    const results = await userService.searchByUsername(q, req.authUserId as string);
+    const results = await userService.searchByUsername(q, req.userId as string);
     sendSuccess(res, { users: results });
   } catch (error) {
     next(error);
@@ -83,7 +83,7 @@ export async function searchUsers(req: AuthenticatedRequest, res: Response, next
 export async function updateFocusMode(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
     const enabled = Boolean(req.body.enabled);
-    const user = await userService.setFocusMode(req.authUserId as string, enabled);
+    const user = await userService.setFocusMode(req.userId as string, enabled);
     sendSuccess(res, { user }, `Focus mode ${enabled ? "enabled" : "disabled"}`);
   } catch (error) {
     next(error);

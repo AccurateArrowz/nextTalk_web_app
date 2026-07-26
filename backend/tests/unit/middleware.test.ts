@@ -68,7 +68,7 @@ describe("requireAuth", () => {
 
     await requireAuth(req, res, next);
 
-    expect(req.authUserId).toBe("user_1");
+    expect(req.userId).toBe("user_1");
     expect(req.authUserRole).toBe("platformAdmin");
     expect(next).toHaveBeenCalledWith();
   });

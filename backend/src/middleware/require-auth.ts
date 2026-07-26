@@ -1,11 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
-import jwt from "jsonwebtoken";
-import { jwtConfig } from "@config/jwt.js";
-import { userRepository } from "@features/users/user.repository.js";
-import { TokenPayload } from "@features/auth/auth.types.js";
+import { verifyAccessToken } from "@features/auth/auth-token.helper.js";
 
 export type AuthenticatedRequest = Request & {
-  authUserId?: string;
+  userId?: string;
   authUserRole?: "user" | "platformAdmin";
   file?: Express.Multer.File;
 };
@@ -23,20 +20,9 @@ export async function requireAuth(req: AuthenticatedRequest, _res: Response, nex
   }
 
   try {
-    const payload = jwt.verify(token, jwtConfig.accessSecret) as TokenPayload;
-
-    if (payload.kind !== "access" ) {
-      throw new Error("Invalid token");
-    }
-
-    const user = await userRepository.findById(payload.sub);
-
-    if (!user) {
-      throw new Error("Invalid token");
-    }
-
-    req.authUserId = payload.sub;
-    req.authUserRole = user.role ?? "user";
+    const authedUser = await verifyAccessToken(token);
+    req.userId = authedUser.userId;
+    req.authUserRole = authedUser.userRole;
     next();
   } catch {
     const error = new Error("Invalid or expired token");

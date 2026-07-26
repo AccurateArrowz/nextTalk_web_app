@@ -39,7 +39,7 @@ describe("route integration", () => {
     expect(response.body).toMatchObject({
       success: true,
       data: {
-        status: "ok",
+        status: "success",
         service: "nexttalk-backend",
       },
     });

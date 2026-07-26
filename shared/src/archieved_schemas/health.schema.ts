@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const healthResponseSchema = z.object({
-  status: z.literal("ok"),
+  status: z.literal("success"),
   service: z.string(),
   timestamp: z.string()
 });

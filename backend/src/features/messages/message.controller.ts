@@ -24,7 +24,7 @@ export async function sendMessage(
       return;
     }
 
-    const message = await messageService.sendMessage(req.authUserId as string, {
+    const message = await messageService.sendMessage(req.userId as string, {
       conversationId: getParamValue(req.params.id) as string,
       content: content.trim(),
       type: type ?? "text"
@@ -44,7 +44,7 @@ export async function markMessageRead(
 ) {
   try {
     await messageService.markAsRead(
-      req.authUserId as string,
+      req.userId as string,
       getParamValue(req.params.messageId) as string
     );
     sendSuccess(res, null, "Message marked as read");

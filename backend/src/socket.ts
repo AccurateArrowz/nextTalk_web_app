@@ -1,11 +1,8 @@
 import type { Server as HttpServer } from "node:http";
 import { Server as SocketIOServer, type Socket } from "socket.io";
-import jwt from "jsonwebtoken";
-import { jwtConfig } from "@config/jwt.js";
 import { env } from "@config/env.js";
 import { ConversationModel } from "@features/conversations/conversation.model.js";
-import { userRepository } from "@features/users/user.repository.js";
-import { TokenPayload } from "@features/auth/auth.types.js";
+import { verifyAccessToken } from "@features/auth/auth-token.helper.js";
 
 type AuthedSocket = Socket & {
   data: Socket["data"] & {
@@ -18,13 +15,9 @@ let io: SocketIOServer | null = null;
 
 function extractToken(socket: Socket) {
   const authToken = socket.handshake.auth?.token;
+
   if (typeof authToken === "string" && authToken.trim()) {
     return authToken;
-  }
-
-  const header = socket.handshake.headers.authorization;
-  if (typeof header === "string" && header.startsWith("Bearer ")) {
-    return header.slice("Bearer ".length);
   }
 
   return undefined;
@@ -37,19 +30,11 @@ async function authenticateSocket(socket: Socket) {
     throw new Error("Authentication required");
   }
 
-  const payload = jwt.verify(token, jwtConfig.accessSecret) as TokenPayload;
-  if (payload.kind !== "access" || !payload.sub) {
-    throw new Error("Invalid token");
-  }
-
-  const user = await userRepository.findById(payload.sub);
-  if (!user) {
-    throw new Error("Invalid token");
-  }
+  const authedUser = await verifyAccessToken(token);
 
   const authedSocket = socket as AuthedSocket;
-  authedSocket.data.userId = payload.sub;
-  authedSocket.data.userRole = user.role ?? "user";
+  authedSocket.data.userId = authedUser.userId;
+  authedSocket.data.userRole = authedUser.userRole;
 }
 
 export function initSocketServer(httpServer: HttpServer) {
@@ -74,13 +59,13 @@ export function initSocketServer(httpServer: HttpServer) {
   });
 
   io.on("connection", (socket) => {
-    socket.on("join:conversation", async (conversationId: string, ack?: (response: unknown) => void) => {
+    socket.on("conversation:join", async (conversationId: string, ack?: (response: unknown) => void) => {
       try {
         const userId = (socket as AuthedSocket).data.userId;
         if (!userId) {
           throw new Error("Unauthorized");
         }
-
+        console.log('a user connected; user id : ', userId)
         const conversation = await ConversationModel.exists({
           _id: conversationId,
           "participants.userId": userId
@@ -91,10 +76,10 @@ export function initSocketServer(httpServer: HttpServer) {
         }
 
         await socket.join(`conversation:${conversationId}`);
-        ack?.({ ok: true, conversationId });
+        ack?.({ success: true, conversationId });
       } catch (error) {
         ack?.({
-          ok: false,
+          success: false,
           message: error instanceof Error ? error.message : "Unable to join conversation"
         });
       }
@@ -105,7 +90,7 @@ export function initSocketServer(httpServer: HttpServer) {
       const conversationId = payload?.conversationId;
 
       if (!userId || !conversationId) {
-        ack?.({ ok: false, message: "conversationId is required" });
+        ack?.({ success: false, message: "conversationId is required" });
         return;
       }
 
@@ -114,7 +99,7 @@ export function initSocketServer(httpServer: HttpServer) {
         userId
       });
 
-      ack?.({ ok: true });
+      ack?.({ success: true });
     });
 
     socket.on("typing:stop", (payload: { conversationId?: string }, ack?: (response: unknown) => void) => {
@@ -122,7 +107,7 @@ export function initSocketServer(httpServer: HttpServer) {
       const conversationId = payload?.conversationId;
 
       if (!userId || !conversationId) {
-        ack?.({ ok: false, message: "conversationId is required" });
+        ack?.({ success: false, message: "conversationId is required" });
         return;
       }
 
@@ -131,7 +116,7 @@ export function initSocketServer(httpServer: HttpServer) {
         userId
       });
 
-      ack?.({ ok: true });
+      ack?.({ success: true });
     });
   });
 

@@ -331,7 +331,7 @@ limit=<number>
 
 ```json
 {
-  "status": "ok",
+  "status": "success",
   "service": "nexttalk-backend",
   "uptime": 123.456,
   "timestamp": "2026-07-25T12:34:56.789Z"
@@ -346,17 +346,21 @@ The backend initializes Socket.IO on the same HTTP server used for REST endpoint
 
 - Endpoint: `http://<host>:<port>`
 - Client transport: Socket.IO
-- Authentication: JWT access token must be supplied through `socket.handshake.auth.token` or the `Authorization: Bearer <token>` header.
+- Authentication: JWT access token must be supplied through `socket.handshake.auth.token`
+- Room naming: conversation rooms use `conversation:<conversationId>`
+- Authorization: the server always re-checks conversation membership before allowing room join or room-targeted behavior
 
 ### Events
 
 | Event | Direction | Description |
 |---|---|---|
-| `join:conversation` | Client → Server | Join a conversation room. |
+| `conversation:join` | Client → Server | Join a conversation room. |
 | `typing:start` | Client → Server | Broadcast typing indicator to conversation participants. |
 | `typing:stop` | Client → Server | Stop typing broadcast. |
+| `message:new` | Server → Client | New message fan-out for joined conversation members. |
+| `message:read` | Server → Client | Read receipt fan-out for joined conversation members. |
 
-#### `join:conversation`
+#### `conversation:join`
 
 Payload:
 
@@ -368,8 +372,17 @@ Acknowledgement shape:
 
 ```json
 {
-  "ok": true,
+  "success": true,
   "conversationId": "string"
+}
+```
+
+Failure acknowledgement:
+
+```json
+{
+  "success": false,
+  "message": "Conversation not found"
 }
 ```
 
@@ -382,6 +395,32 @@ Payload:
   "conversationId": "string"
 }
 ```
+
+Acknowledgement shape:
+
+```json
+{
+  "success": true
+}
+```
+
+Server broadcast payload:
+
+```json
+{
+  "conversationId": "string",
+  "userId": "string"
+}
+```
+
+## Socket usage notes for Flutter and React
+
+- Connect with the current access token in the handshake auth payload.
+- Join the active conversation room after the REST conversation load succeeds.
+- Listen for `message:new`, `message:read`, `typing:start`, and `typing:stop` while the conversation screen is visible.
+- Unsubscribe or disconnect cleanly when the user leaves the screen or signs out.
+- Reconnect with a fresh access token after refresh or login/logout changes.
+- Do not assume an open socket connection still means the user is authorized. If access changes, refetch or reconnect.
 
 ## Notes for Flutter / iOS
 

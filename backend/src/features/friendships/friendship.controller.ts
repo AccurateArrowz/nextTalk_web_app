@@ -20,7 +20,7 @@ export async function sendFriendRequest(
       return;
     }
     const friendship = await friendshipService.sendRequest(
-      req.authUserId as string,
+      req.userId as string,
       recipientId
     );
     sendSuccess(res, { friendship }, "Friend request sent", 201);
@@ -42,7 +42,7 @@ export async function respondToFriendRequest(
       return;
     }
     const friendship = await friendshipService.respondToRequest(
-      req.authUserId as string,
+      req.userId as string,
       getParamValue(req.params.id) as string,
       action
     );
@@ -63,7 +63,7 @@ export async function listFriends(
   next: NextFunction
 ) {
   try {
-    const friends = await friendshipService.listFriends(req.authUserId as string);
+    const friends = await friendshipService.listFriends(req.userId as string);
     sendSuccess(res, { friends });
   } catch (error) {
     next(error);
@@ -77,7 +77,7 @@ export async function listIncomingRequests(
   next: NextFunction
 ) {
   try {
-    const requests = await friendshipService.listIncomingRequests(req.authUserId as string);
+    const requests = await friendshipService.listIncomingRequests(req.userId as string);
     sendSuccess(res, { requests });
   } catch (error) {
     next(error);
@@ -91,7 +91,7 @@ export async function listOutgoingRequests(
   next: NextFunction
 ) {
   try {
-    const requests = await friendshipService.listOutgoingRequests(req.authUserId as string);
+    const requests = await friendshipService.listOutgoingRequests(req.userId as string);
     sendSuccess(res, { requests });
   } catch (error) {
     next(error);
@@ -106,7 +106,7 @@ export async function removeFriend(
 ) {
   try {
     await friendshipService.removeFriend(
-      req.authUserId as string,
+      req.userId as string,
       getParamValue(req.params.friendId) as string
     );
     sendSuccess(res, null, "Friend removed");
@@ -127,7 +127,7 @@ export async function blockUser(
       sendError(res, "targetId is required", 400);
       return;
     }
-    await friendshipService.blockUser(req.authUserId as string, targetId);
+    await friendshipService.blockUser(req.userId as string, targetId);
     sendSuccess(res, null, "User blocked");
   } catch (error) {
     next(error);
