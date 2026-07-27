@@ -310,7 +310,129 @@ before=<message-id>
 limit=<number>
 ```
 
-### 5. Admin Users
+#### Send message payload
+
+**Text message:**
+```json
+{
+  "type": "text",
+  "content": "Hello, how are you?"
+}
+```
+
+**Media message (image, video, audio, file):**
+```json
+{
+  "type": "image",
+  "content": "Check out this photo!",
+  "media": {
+    "url": "https://example.com/image.jpg",
+    "mimeType": "image/jpeg",
+    "sizeBytes": 1024000,
+    "width": 1920,
+    "height": 1080,
+    "altText": "Sunset over the ocean"
+  }
+}
+```
+
+**Media message with minimal fields:**
+```json
+{
+  "type": "video",
+  "media": {
+    "url": "https://example.com/video.mp4",
+    "mimeType": "video/mp4",
+    "sizeBytes": 52428800,
+    "durationSeconds": 120,
+    "thumbnailUrl": "https://example.com/thumbnail.jpg"
+  }
+}
+```
+
+**Send message response:**
+```json
+{
+  "success": true,
+  "data": {
+    "message": {
+      "id": "msg_123",
+      "conversationId": "conv_456",
+      "senderId": "user_789",
+      "type": "image",
+      "content": "Check out this photo!",
+      "media": {
+        "url": "https://example.com/image.jpg",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 1024000,
+        "width": 1920,
+        "height": 1080,
+        "altText": "Sunset over the ocean"
+      },
+      "readBy": [
+        {
+          "userId": "user_789",
+          "readAt": "2026-07-26T10:30:00.000Z"
+        }
+      ],
+      "deletedAt": null,
+      "createdAt": "2026-07-26T10:30:00.000Z",
+      "updatedAt": "2026-07-26T10:30:00.000Z"
+    }
+  },
+  "message": "Message sent"
+}
+```
+
+**Message types and requirements:**
+- `text`: Requires `content` field. `media` is ignored.
+- `image` / `video` / `audio` / `file`: Requires `media.url`. `content` is optional (for captions/descriptions).
+
+### 5. Media
+
+| Method | Path | Auth | Description |
+|---|---|---:|---|
+| `POST` | `/api/v1/media/upload-url` | Yes | Get a short-lived signed URL to upload a file directly to storage. |
+
+The client uploads the file directly to `uploadUrl` (not to the backend). The backend never sees the file bytes — it only issues a signed URL scoped to one object key.
+
+#### Request payload
+
+```json
+{
+  "category": "avatar | chat-attachment",
+  "contentType": "image/png",
+  "fileName": "photo.png",
+  "fileSize": 204800
+}
+```
+
+- `category` selects the destination bucket and the allowed content types / max size:
+  - `avatar`: public bucket (profile/group avatars), images only, max 5 MB.
+  - `chat-attachment`: private bucket (chat attachments), images/audio/video/pdf, max 25 MB.
+- `fileName` is optional and only used to preserve the file extension in the generated object key.
+- `fileSize` is optional; when provided it is validated against the category's max size.
+
+#### Response
+
+```json
+{
+  "success": true,
+  "data": {
+    "uploadUrl": "https://storage.googleapis.com/...",
+    "method": "PUT",
+    "objectKey": "chat-attachment/user_789/6d1f...-photo.png",
+    "expiresAt": "2026-07-27T10:15:00.000Z"
+  },
+  "message": "Upload URL created"
+}
+```
+
+- Upload the file with `PUT`, setting the `Content-Type` header to the same `contentType` sent in the request.
+- Save `objectKey` (or a URL derived from it) on the client side to reference the file afterwards — e.g. as `media.url` when sending a message, or as the profile `avatarUrl`.
+- The backend is not coupled to any specific cloud provider at the code level (see `StorageProvider` interface); Google Cloud Storage is the current implementation.
+
+### 6. Admin Users
 
 | Method | Path | Auth | Description |
 |---|---|---:|---|
@@ -321,7 +443,7 @@ limit=<number>
 | `PATCH` | `/api/v1/admin/users/:id` | Yes, platformAdmin | Update user record. |
 | `DELETE` | `/api/v1/admin/users/:id` | Yes, platformAdmin | Delete a user. |
 
-### 6. Health
+### 7. Health
 
 | Method | Path | Auth | Description |
 |---|---|---:|---|

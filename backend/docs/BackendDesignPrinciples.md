@@ -94,3 +94,7 @@ Creating or opening a direct conversation should return the existing direct thre
 
 Names like `allowHistoryForNewMembers`, `visibleFrom`, `requestedBy`, and `directKey` are clear enough that a new engineer can infer the behavior. Avoid vague names such as `flag`, `data`, `meta2`, or `roomUserState`; unclear names are cheap to write and expensive to maintain.
 
+## 11. Typescript guidelines
+create types in a type file , instead of directly in the service layer and reuse them in the rest of the codebase ;
+
+try to use uitlity function where appropriate (like using Omit  for creating Public User)

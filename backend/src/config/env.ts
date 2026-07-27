@@ -35,5 +35,14 @@ export const env = {
   mongoUriTest: process.env.MONGO_URI_TEST,
   jwtSecret: requireEnv("JWT_SECRET"),
   jwtRefreshSecret: requireEnv("JWT_REFRESH_SECRET"),
-  clientOrigins: parseClientOrigins(process.env.CLIENT_ORIGIN)
+  clientOrigins: parseClientOrigins(process.env.CLIENT_ORIGIN),
+  // Storage (object upload) config. Intentionally optional at boot time —
+  // only required once a signed-url request actually needs the provider,
+  // so the rest of the API keeps working in environments without cloud
+  // storage configured (e.g. running unit tests).
+  gcsProjectId: process.env.GCS_PROJECT_ID,
+  gcsKeyFilename: process.env.GOOGLE_APPLICATION_CREDENTIALS,
+  gcsPublicBucket: process.env.GCS_PUBLIC_BUCKET,
+  gcsPrivateBucket: process.env.GCS_PRIVATE_BUCKET,
+  gcsSignedUrlExpirySeconds: Number(process.env.GCS_SIGNED_URL_EXPIRY_SECONDS) || 15 * 60
 };

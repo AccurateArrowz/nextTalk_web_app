@@ -14,20 +14,38 @@ export async function sendMessage(
   next: NextFunction
 ) {
   try {
-    const { content, type } = req.body as {
+    const { content, type, media } = req.body as {
       content?: string;
-      type?: "text" | "image" | "file";
+      type?: "text" | "image" | "video" | "audio" | "file";
+      media?: {
+        url: string;
+        mimeType: string;
+        sizeBytes: number;
+        durationSeconds?: number;
+        width?: number;
+        height?: number;
+        thumbnailUrl?: string;
+        altText?: string;
+      };
     };
 
-    if (!content || content.trim() === "") {
-      sendError(res, "content is required", 400);
+    const messageType = type ?? "text";
+
+    // Validation: text messages require content; media messages require media
+    if (messageType === "text" && (!content || content.trim() === "")) {
+      sendError(res, "Text messages require content", 400);
+      return;
+    }
+    if (messageType !== "text" && !media?.url) {
+      sendError(res, `${messageType} messages require media with url`, 400);
       return;
     }
 
     const message = await messageService.sendMessage(req.userId as string, {
       conversationId: getParamValue(req.params.id) as string,
-      content: content.trim(),
-      type: type ?? "text"
+      content: messageType === "text" ? content?.trim() : content?.trim(),
+      type: messageType,
+      media: media
     });
 
     sendSuccess(res, { message }, "Message sent", 201);

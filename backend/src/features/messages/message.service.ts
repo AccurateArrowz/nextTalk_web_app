@@ -50,12 +50,17 @@ class MessageService {
       senderId,
       type: input.type ?? "text",
       content: input.content,
+      media: input.media,
       readBy: [{ userId: senderId, readAt: new Date() }] // sender has read their own message
     });
 
     // Update the conversation's lastMessage cache
+    const messageType = input.type ?? "text";
+    const displayText = messageType === "text" 
+      ? input.content 
+      : `[${messageType.charAt(0).toUpperCase() + messageType.slice(1)}]`;
     conversation.lastMessage = {
-      text: input.type === "text" ? input.content : `[${input.type}]`,
+      text: displayText,
       senderId: message.senderId,
       sentAt: message.createdAt
     };
