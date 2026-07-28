@@ -4,6 +4,7 @@ import { RegisterPage } from "@/features/auth/pages/RegisterPage";
 import { ProfilePage } from "@/features/auth/pages/ProfilePage";
 import { HomePage } from "@/features/home/pages/HomePage";
 import { ConversationsPage } from "@/features/conversations/pages/ConversationsPage";
+import { CreateNewChatPage } from "@/features/conversations/pages/CreateNewChatPage";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { PATHS } from "@/routes/paths";
 
@@ -34,6 +35,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <ProfilePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={PATHS.createNewChat}
+        element={
+          <ProtectedRoute>
+            <CreateNewChatPage />
           </ProtectedRoute>
         }
       />

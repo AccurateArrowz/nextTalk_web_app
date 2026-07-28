@@ -14,11 +14,12 @@ export async function createConversation(
   next: NextFunction
 ) {
   try {
-    const { type, name, participantIds, targetUserId } = req.body as {
+    const { type, name, participantIds, targetUserId, allowHistoryForNewMembers } = req.body as {
       type: "group" | "direct";
       name?: string;
       participantIds?: string[];
       targetUserId?: string;
+      allowHistoryForNewMembers?: boolean;
     };
 
     if (type === "direct") {
@@ -42,7 +43,8 @@ export async function createConversation(
 
     const conversation = await conversationService.createGroup(req.userId as string, {
       name,
-      participantIds
+      participantIds,
+      allowHistoryForNewMembers: Boolean(allowHistoryForNewMembers)
     });
     sendSuccess(res, { conversation }, "Conversation created", 201);
   } catch (error) {

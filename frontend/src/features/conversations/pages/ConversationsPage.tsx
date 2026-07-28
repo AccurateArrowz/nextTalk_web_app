@@ -33,7 +33,24 @@ export function ConversationsPage() {
         >
           <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4">
             <h1 className="text-lg font-bold text-slate-900">Conversations</h1>
-      
+            <Link
+              to={PATHS.createNewChat}
+              className="rounded-full p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+              aria-label="New chat"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="h-6 w-6"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5H12.75v6.75a.75.75 0 0 1-1.5 0V12.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </Link>
           </div>
           <div className="flex-1 overflow-y-auto p-2">
             {isLoading ? (

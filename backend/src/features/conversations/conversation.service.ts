@@ -18,7 +18,7 @@ class ConversationService {
    */
   async createGroup(
     creatorId: string,
-    input: { name: string; participantIds: string[] }
+    input: { name: string; participantIds: string[]; allowHistoryForNewMembers?: boolean }
   ): Promise<IConversation> {
     const uniqueIds = [...new Set([...input.participantIds, creatorId])];
 
@@ -49,7 +49,7 @@ class ConversationService {
       type: "group",
       name: input.name,
       participants,
-      allowHistoryForNewMembers: false
+      allowHistoryForNewMembers: input.allowHistoryForNewMembers ?? false
     });
 
     return conversation;

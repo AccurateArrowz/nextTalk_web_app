@@ -16,6 +16,11 @@ interface SendMessageResponse {
   data: { message: ConversationMessage };
 }
 
+interface CreateConversationResponse {
+  success: true;
+  data: { conversation: Conversation };
+}
+
 const CONVERSATIONS_LIST_TAG = { type: "Conversation" as const, id: "LIST" };
 
 export const conversationsApi = baseApi.injectEndpoints({
@@ -52,7 +57,21 @@ export const conversationsApi = baseApi.injectEndpoints({
       invalidatesTags: (result, _, { conversationId }) =>
         result ? [{ type: "Message" as const, id: conversationId }] : [],
     }),
+    createConversation: builder.mutation<
+      Conversation,
+      | { type: "direct"; targetUserId: string }
+      | { type: "group"; name: string; participantIds: string[]; allowHistoryForNewMembers?: boolean }
+    >({
+      query: (body) => ({ url: "/conversations", method: "POST", body }),
+      transformResponse: (response: CreateConversationResponse) => response.data.conversation,
+      invalidatesTags: [CONVERSATIONS_LIST_TAG],
+    }),
   }),
 });
 
-export const { useGetConversationsQuery, useGetMessagesQuery, useSendMessageMutation } = conversationsApi;
+export const {
+  useGetConversationsQuery,
+  useGetMessagesQuery,
+  useSendMessageMutation,
+  useCreateConversationMutation,
+} = conversationsApi;
