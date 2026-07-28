@@ -3,8 +3,11 @@ import type { MediaCategory } from "@features/media/media.types.js";
 
 export const storageConfig = {
   gcsProjectId: env.gcsProjectId,
-  gcsKeyFilename: env.gcsKeyFilename,
+  gcsClientEmail: env.gcsClientEmail,
+  gcsPrivateKey: env.gcsPrivateKey,
+  gcsKeyJson: env.gcsKeyJson,
   signedUrlExpirySeconds: env.gcsSignedUrlExpirySeconds,
+  readUrlExpirySeconds: env.gcsReadUrlExpirySeconds,
   buckets: {
     avatar: env.gcsPublicBucket,
     "chat-attachment": env.gcsPrivateBucket

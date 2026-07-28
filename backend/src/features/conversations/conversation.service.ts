@@ -103,7 +103,10 @@ class ConversationService {
   async listForUser(userId: string): Promise<IConversation[]> {
     const conversations = await ConversationModel.find({
       "participants.userId": userId
-    }).sort({ updatedAt: -1 });
+    })
+      .sort({ updatedAt: -1 })
+      .populate("participants.userId", "username firstName lastName avatarUrl status")
+      .populate("lastMessage.senderId", "username firstName lastName avatarUrl");
 
     return conversations;
   }
@@ -113,7 +116,9 @@ class ConversationService {
     const conversation = await ConversationModel.findOne({
       _id: conversationId,
       "participants.userId": userId
-    });
+    })
+      .populate("participants.userId", "username firstName lastName avatarUrl status")
+      .populate("lastMessage.senderId", "username firstName lastName avatarUrl");
 
     if (!conversation) {
       const err = new Error("IConversation not found");

@@ -22,7 +22,8 @@ export const MEDIA_CATEGORY_RULES: Record<MediaCategory, MediaCategoryRule> = {
       "audio/wav",
       "video/mp4",
       "video/webm",
-      "application/pdf"
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     ],
     maxFileSizeBytes: 25 * 1024 * 1024
   }
@@ -39,5 +40,10 @@ export interface CreateUploadUrlResult {
   uploadUrl: string;
   method: "PUT";
   objectKey: string;
+  expiresAt: string;
+}
+
+export interface CreateReadUrlResult {
+  readUrl: string;
   expiresAt: string;
 }

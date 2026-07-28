@@ -1,7 +1,7 @@
 import { io, type Socket } from "socket.io-client";
-import { getAccessToken, onAccessTokenChange } from "@/lib/axios/token-manager";
+import { getAccessToken, onAccessTokenChange } from "@/lib/auth/token-manager";
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL ?? "http://localhost:3000";
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL ?? "http://localhost:8000";
 
 let socket: Socket | null = null;
 
@@ -13,7 +13,14 @@ let socket: Socket | null = null;
 export function connectSocket(): Socket {
   const token = getAccessToken();
 
-  if (socket?.connected) return socket;
+  if (socket) {
+    // Reuse the existing instance instead of spinning up a second one
+    // while the first is still mid-handshake (creating a new `io()` here
+    // would orphan the in-flight connection rather than replace it).
+    socket.auth = { token };
+    if (!socket.connected) socket.connect();
+    return socket;
+  }
 
   socket = io(SOCKET_URL, {
     auth: { token },
@@ -45,5 +52,14 @@ onAccessTokenChange((token) => {
     return;
   }
   socket.auth = { token };
-  socket.disconnect().connect();
+
+  // Only force a reconnect if the socket is already fully connected.
+  // If it's still mid-handshake, disconnecting now would close the
+  // WebSocket before it finishes opening (logged by the browser as
+  // "WebSocket is closed before the connection is established");
+  // the in-flight attempt will pick up the auth value we just set above
+  // on its next connection attempt anyway.
+  if (socket.connected) {
+    socket.disconnect().connect();
+  }
 });

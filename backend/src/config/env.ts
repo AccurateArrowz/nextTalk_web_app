@@ -41,8 +41,17 @@ export const env = {
   // so the rest of the API keeps working in environments without cloud
   // storage configured (e.g. running unit tests).
   gcsProjectId: process.env.GCS_PROJECT_ID,
-  gcsKeyFilename: process.env.GOOGLE_APPLICATION_CREDENTIALS,
+  // Preferred: individual fields lifted straight from the service account
+  // JSON key (easier to set one-by-one than pasting a single-line blob).
+  gcsClientEmail: process.env.GCS_CLIENT_EMAIL,
+  gcsPrivateKey: process.env.GCS_PRIVATE_KEY,
+  // Fallback: full service account JSON as one string, if you'd rather set
+  // just one variable.
+  gcsKeyJson: process.env.GOOGLE_CLOUD_KEY_JSON,
   gcsPublicBucket: process.env.GCS_PUBLIC_BUCKET,
   gcsPrivateBucket: process.env.GCS_PRIVATE_BUCKET,
-  gcsSignedUrlExpirySeconds: Number(process.env.GCS_SIGNED_URL_EXPIRY_SECONDS) || 15 * 60
+  gcsSignedUrlExpirySeconds: Number(process.env.GCS_SIGNED_URL_EXPIRY_SECONDS) || 15 * 60,
+  // Short-lived read URLs handed out to conversation participants so they can
+  // view/download chat attachments stored in the private bucket.
+  gcsReadUrlExpirySeconds: Number(process.env.GCS_READ_URL_EXPIRY_SECONDS) || 5 * 60
 };

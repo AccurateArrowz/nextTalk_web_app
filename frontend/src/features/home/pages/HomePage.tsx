@@ -1,13 +1,13 @@
-import { useEffect, useState, useRef } from "react";
-import { useAuth } from "@/features/auth/context/AuthContext";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import { getSocket } from "@/lib/socket/socket-client";
-import { Link } from "react-router-dom";
+import { Spinner } from "@/components/ui/Spinner";
+import { Link, Navigate } from "react-router-dom";
+import { PATHS } from "@/routes/paths";
 
 export function HomePage() {
-  const { user, logout, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
   const [isSocketConnected, setIsSocketConnected] = useState(false);
-  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const socket = getSocket();
@@ -26,34 +26,21 @@ export function HomePage() {
     };
   }, []);
 
-  //to close profile menu drop down
-  useEffect(() => {
-    function handleDocumentClick(event: MouseEvent) {
-      if (
-        profileMenuRef.current &&
-        !profileMenuRef.current.contains(event.target as Node)
-      ) {
-        setIsProfileMenuOpen(false);
-      }
-    }
+  if (isLoading) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center" role="status" aria-live="polite">
+        <Spinner />
+        <span className="sr-only">Checking your session…</span>
+      </div>
+    );
+  }
 
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setIsProfileMenuOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleDocumentClick);
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.removeEventListener("mousedown", handleDocumentClick);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, []);
+  if (user) {
+    return <Navigate to={PATHS.conversations} replace />;
+  }
 
   return (
-      <main className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white">
+      <main className="min-h-screen bg-secondary text-slate-900">
         <div
           className="pointer-events-none fixed inset-0 opacity-[0.03]"
           style={{
@@ -63,10 +50,10 @@ export function HomePage() {
           }}
         />
   
-        <header className="relative z-10 border-b border-slate-800 bg-slate-900/40 backdrop-blur-md px-6 py-4">
+        <header className="relative z-10 border-b border-primary/20 bg-white/50 backdrop-blur-md px-6 py-4">
           <div className="mx-auto max-w-6xl flex items-center justify-between">
             <Link to="/" className="flex items-center gap-2">
-              <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500 shadow-md shadow-indigo-500/20">
+              <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary shadow-md shadow-primary/20">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
@@ -77,136 +64,66 @@ export function HomePage() {
                   <path d="M15.75 7.5c-1.376 0-2.739.057-4.086.169C10.124 7.797 9 9.103 9 10.609v4.285c0 1.507 1.128 2.814 2.67 2.94 1.243.102 2.5.157 3.768.165l2.782 2.781a.75.75 0 0 0 1.28-.53v-2.39l.33-.026c1.542-.125 2.67-1.433 2.67-2.94v-4.286c0-1.505-1.125-2.811-2.664-2.94A49.392 49.392 0 0 0 15.75 7.5Z" />
                 </svg>
               </span>
-              <span className="text-xl font-bold tracking-tight text-white">
-                Nex<span className="text-indigo-400">Talk</span>
+              <span className="text-xl font-bold tracking-tight text-slate-900">
+                Nex<span className="text-primary">Talk</span>
               </span>
             </Link>
   
             <nav className="flex items-center gap-4">
-              <div className="flex items-center gap-2 text-xs text-slate-400">
+              <div className="flex items-center gap-2 text-xs text-slate-600">
                 <span className={`h-2.5 w-2.5 rounded-full ${isSocketConnected ? "bg-emerald-400" : "bg-slate-500"}`} />
                 <span>{isSocketConnected ? "Live" : "Offline"}</span>
               </div>
-              {isLoading ? (
-                <div className="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-              ) : user ? (
-                <div className="flex items-center gap-4">
-                  {user.role === "platformAdmin" && (
-                    <Link
-                      to="/platformAdmin/users"
-                      className="text-sm font-medium text-cyan-300 hover:text-cyan-200 transition-colors"
-                    >
-                      Users
-                    </Link>
-                  )}
-                  <div className="relative" ref={profileMenuRef}>
-                    <button
-                      type="button"
-                      aria-haspopup="menu"
-                      aria-expanded={isProfileMenuOpen}
-                      onClick={() => setIsProfileMenuOpen((current) => !current)}
-                      className="w-9 h-9 rounded-full border border-indigo-500/30 overflow-hidden bg-slate-800 shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-slate-950"
-                    >
-                      {user.avatarUrl ? (
-                        <img
-                          src={user.avatarUrl}
-                          alt={user.firstName ?? 'user img'}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-sm font-bold text-slate-400">
-                          {user?.firstName?.charAt(0).toUpperCase()}
-                        </div>
-                      )}
-                    </button>
-  
-                    {isProfileMenuOpen && (
-                      <div
-                        role="menu"
-                        className="absolute right-0 top-full z-20 mt-3 w-44 overflow-hidden rounded-2xl border border-slate-700 bg-slate-950/95 p-2 shadow-2xl shadow-black/30 backdrop-blur-md"
-                      >
-                        <Link
-                          to="/profile"
-                          role="menuitem"
-                          onClick={() => setIsProfileMenuOpen(false)}
-                          className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 hover:text-white transition-colors"
-                        >
-                          Profile
-                        </Link>
-                        <Link
-                          to="/change-password"
-                          role="menuitem"
-                          onClick={() => setIsProfileMenuOpen(false)}
-                          className="block rounded-xl px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 hover:text-white transition-colors"
-                        >
-                          Security
-                        </Link>
-                        <button
-                          type="button"
-                          role="menuitem"
-                          onClick={async () => {
-                            setIsProfileMenuOpen(false);
-                            await logout();
-                          }}
-                          className="block w-full rounded-xl px-3 py-2 text-left text-sm text-slate-200 hover:bg-slate-800 hover:text-red-300 transition-colors"
-                        >
-                          Sign out
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center gap-3">
-                  <Link
-                    to="/login"
-                    className="text-sm font-medium text-slate-300 hover:text-white transition-colors px-3 py-1.5"
-                  >
-                    Sign in
-                  </Link>
-                  <Link
-                    to="/register"
-                    className="text-sm font-semibold bg-indigo-500 hover:bg-indigo-400 text-white px-4 py-1.5 rounded-full transition-all"
-                  >
-                    Sign up
-                  </Link>
-                </div>
-              )}
+              <div className="flex items-center gap-3">
+                <Link
+                  to="/login"
+                  className="text-sm font-medium text-slate-700 hover:text-primary transition-colors px-3 py-1.5"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/register"
+                  className="text-sm font-semibold bg-primary hover:bg-primary/90 text-white px-4 py-1.5 rounded-full transition-all"
+                >
+                  Sign up
+                </Link>
+              </div>
             </nav>
           </div>
         </header>
   
         <section className="relative z-10 mx-auto max-w-4xl px-6 py-20 md:py-32 flex flex-col items-start gap-8">
-          <div className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-2 text-sm text-indigo-200">
+
+
+            <>
+  <div className="rounded-full border border-primary/30 bg-primary/10 px-4 py-2 text-sm text-primary">
             NexTalk chat application
           </div>
           <div className="max-w-2xl">
-            <h1 className="text-5xl md:text-6xl font-semibold tracking-tight leading-tight">
-              {user ? `Welcome back, ${user.firstName}!` : "Connect and chat in real time."}
-            </h1>
-            <p className="mt-6 text-lg md:text-xl text-slate-300 leading-relaxed">
-              {user
-                ? "You are logged in successfully. Use the avatar menu to manage your profile or security settings."
-                : "Discover the scaffolded NexTalk client. Experience smooth authentication, beautiful profile customizing, and secure password updates."}
+
+            <p className="mt-6 text-lg md:text-xl text-slate-700 leading-relaxed">
+              "Discover the scaffolded NexTalk client. Experience smooth authentication, beautiful profile customizing, and secure password updates."
             </p>
           </div>
-  
-          {!isLoading && !user && (
+
+
             <div className="flex flex-wrap gap-4 mt-4">
               <Link
                 to="/register"
-                className="rounded-full bg-indigo-500 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-400 shadow-lg shadow-indigo-500/20 hover:scale-[1.02] transition-all duration-150"
-              >
+                className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary/90 shadow-lg shadow-primary/20 hover:scale-[1.02] transition-all duration-150"
+                >
                 Get Started
               </Link>
               <Link
                 to="/login"
-                className="rounded-full border border-slate-700 px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-800 hover:scale-[1.02] transition-all duration-150"
-              >
+                className="rounded-full border border-primary px-6 py-3 text-sm font-semibold text-primary hover:bg-primary hover:text-white hover:scale-[1.02] transition-all duration-150"
+                >
                 Sign In
               </Link>
             </div>
-          )}
+                </>
+
+
         </section>
       </main>
     );

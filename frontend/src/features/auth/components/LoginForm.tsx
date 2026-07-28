@@ -3,8 +3,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
 import { loginUserSchema, type LoginUserInput } from "@nexttalk/shared";
-import { isAxiosError } from "axios";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
+import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { PATHS } from "@/routes/paths";
@@ -28,10 +28,7 @@ export function LoginForm() {
       await login(values);
       navigate(PATHS.home, { replace: true });
     } catch (err) {
-      const message = isAxiosError(err)
-        ? (err.response?.data as { message?: string } | undefined)?.message
-        : undefined;
-      setFormError(message ?? "Couldn't log you in. Check your credentials and try again.");
+      setFormError(getApiErrorMessage(err, "Couldn't log you in. Check your credentials and try again."));
     }
   }
 

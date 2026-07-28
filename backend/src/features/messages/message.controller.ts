@@ -54,6 +54,23 @@ export async function sendMessage(
   }
 }
 
+/** GET /conversations/:id/messages/:messageId/media-url — signed read URL for a message's attachment */
+export async function getMessageMediaUrl(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const result = await messageService.getMediaReadUrl(
+      req.userId as string,
+      getParamValue(req.params.messageId) as string
+    );
+    sendSuccess(res, result, "Media URL created");
+  } catch (error) {
+    next(error);
+  }
+}
+
 /** PATCH /conversations/:id/messages/:messageId/read — mark as read */
 export async function markMessageRead(
   req: AuthenticatedRequest,

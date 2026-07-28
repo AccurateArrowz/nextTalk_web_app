@@ -11,7 +11,7 @@ export const messageSchema = z.object({
   senderId: z.string(),
   type: z.enum(["text", "image", "file"]),
   content: z.string(),
-  readBy: z.array(messageReadReceiptSchema),
+  readBy: z.array(messageReadReceiptSchema).optional(),
   deletedAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string()

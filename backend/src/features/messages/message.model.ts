@@ -44,8 +44,6 @@ messageSchema.pre("validate", function (next) {
   next();
 });
 
-messageSchema.index({ conversationId: 1, createdAt: -1 });
-
 messageSchema.plugin(normalizeIdPlugin);
 
 // Paginating a conversation's message history in reverse-chronological order

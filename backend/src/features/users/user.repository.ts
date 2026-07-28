@@ -31,6 +31,8 @@ class UserRepository {
       firstName?: string | null;
       lastName?: string | null;
       avatarUrl?: string | null;
+      focusMode?: boolean;
+      allowMessageFromNonFriends?: boolean;
       status?: {
         state: "online" | "offline" | "away";
         lastSeenAt: Date;

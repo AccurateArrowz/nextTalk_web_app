@@ -65,7 +65,6 @@ export function initSocketServer(httpServer: HttpServer) {
         if (!userId) {
           throw new Error("Unauthorized");
         }
-        console.log('a user connected; user id : ', userId)
         const conversation = await ConversationModel.exists({
           _id: conversationId,
           "participants.userId": userId

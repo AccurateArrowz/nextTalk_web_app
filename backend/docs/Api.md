@@ -163,6 +163,24 @@ Returned for other errors (e.g. Unauthorized, Not Found, Forbidden, Internal Ser
 }
 ```
 
+#### Refresh response
+
+```json
+{
+  "message": "string",
+  "accessToken": "string"
+}
+```
+
+#### Session Restoration Flow
+
+On app boot, the client performs a silent session restoration:
+
+1. **POST /api/v1/auth/refresh** — Exchanges the httpOnly `refreshToken` cookie for a fresh access token
+2. **GET /api/v1/users/me** — Fetches the authenticated user's profile to restore UI state
+
+This allows the user to remain logged in after a hard page reload. Both requests are made automatically by the client; no user interaction is required.
+
 ### 2. Users
 
 | Method | Path | Auth | Description |
@@ -393,6 +411,7 @@ limit=<number>
 | Method | Path | Auth | Description |
 |---|---|---:|---|
 | `POST` | `/api/v1/media/upload-url` | Yes | Get a short-lived signed URL to upload a file directly to storage. |
+| `GET` | `/api/v1/conversations/:id/messages/:messageId/media-url` | Yes | Get a short-lived signed URL to view/download a message's attachment. |
 
 The client uploads the file directly to `uploadUrl` (not to the backend). The backend never sees the file bytes — it only issues a signed URL scoped to one object key.
 
@@ -409,7 +428,7 @@ The client uploads the file directly to `uploadUrl` (not to the backend). The ba
 
 - `category` selects the destination bucket and the allowed content types / max size:
   - `avatar`: public bucket (profile/group avatars), images only, max 5 MB.
-  - `chat-attachment`: private bucket (chat attachments), images/audio/video/pdf, max 25 MB.
+  - `chat-attachment`: private bucket (chat attachments), images/audio/video/pdf/docx, max 25 MB.
 - `fileName` is optional and only used to preserve the file extension in the generated object key.
 - `fileSize` is optional; when provided it is validated against the category's max size.
 
@@ -431,6 +450,23 @@ The client uploads the file directly to `uploadUrl` (not to the backend). The ba
 - Upload the file with `PUT`, setting the `Content-Type` header to the same `contentType` sent in the request.
 - Save `objectKey` (or a URL derived from it) on the client side to reference the file afterwards — e.g. as `media.url` when sending a message, or as the profile `avatarUrl`.
 - The backend is not coupled to any specific cloud provider at the code level (see `StorageProvider` interface); Google Cloud Storage is the current implementation.
+
+#### Read / view an existing attachment
+
+Use the conversation message endpoint to fetch a short-lived signed GET URL for an already-uploaded attachment. Only conversation participants can view the media in a private `chat-attachment` bucket.
+
+**Response**
+
+```json
+{
+  "success": true,
+  "data": {
+    "readUrl": "https://storage.googleapis.com/...",
+    "expiresAt": "2026-07-27T10:20:00.000Z"
+  },
+  "message": "Media URL created"
+}
+```
 
 ### 6. Admin Users
 

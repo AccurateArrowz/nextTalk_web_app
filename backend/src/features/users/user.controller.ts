@@ -52,6 +52,18 @@ export async function patchMe(req: AuthenticatedRequest, res: Response, next: Ne
     const file = req.file as Express.Multer.File | undefined;
     const avatarUrl = file ? `/uploads/${file.filename}` : undefined;
     const input = { ...req.body, ...(avatarUrl ? { avatarUrl } : {}) };
+
+    const toNullable = (value: unknown) =>
+      typeof value === "string" && value.trim() === "" ? null : value;
+    if ("firstName" in input) input.firstName = toNullable(input.firstName);
+    if ("lastName" in input) input.lastName = toNullable(input.lastName);
+
+    const toBoolean = (value: unknown) =>
+      value === "true" || value === true || value === "on";
+    if ("focusMode" in input) input.focusMode = toBoolean(input.focusMode);
+    if ("allowMessageFromNonFriends" in input)
+      input.allowMessageFromNonFriends = toBoolean(input.allowMessageFromNonFriends);
+
     const result = await userService.updateMe(req.userId as string, input);
 
     sendSuccess(res, { user: result }, "Profile updated successfully");

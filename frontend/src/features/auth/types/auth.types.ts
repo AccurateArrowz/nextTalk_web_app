@@ -9,6 +9,8 @@ export interface AuthUser {
   firstName: string | null;
   lastName: string | null;
   avatarUrl: string | null;
+  allowMessageFromNonFriends?: boolean;
+  focusMode?: boolean;
   status: {
     state: UserPresence;
     lastSeenAt: string;

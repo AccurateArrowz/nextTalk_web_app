@@ -19,6 +19,20 @@ export interface SignedUploadUrlResult {
   expiresAt: string;
 }
 
+export interface SignedReadUrlParams {
+  bucket: string;
+  objectKey: string;
+  expiresInSeconds: number;
+}
+
+export interface SignedReadUrlResult {
+  readUrl: string;
+  objectKey: string;
+  bucket: string;
+  expiresAt: string;
+}
+
 export interface StorageProvider {
   createSignedUploadUrl(params: SignedUploadUrlParams): Promise<SignedUploadUrlResult>;
+  createSignedReadUrl(params: SignedReadUrlParams): Promise<SignedReadUrlResult>;
 }

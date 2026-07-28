@@ -1,7 +1,9 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { RegisterPage } from "@/features/auth/pages/RegisterPage";
+import { ProfilePage } from "@/features/auth/pages/ProfilePage";
 import { HomePage } from "@/features/home/pages/HomePage";
+import { ConversationsPage } from "@/features/conversations/pages/ConversationsPage";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { PATHS } from "@/routes/paths";
 
@@ -10,10 +12,29 @@ export function AppRoutes() {
     <Routes>
       <Route path={PATHS.login} element={<LoginPage />} />
       <Route path={PATHS.register} element={<RegisterPage />} />
+      <Route path={PATHS.home} element={<HomePage />} />
       <Route
-        path={PATHS.home}
+        path={PATHS.conversations}
         element={
-            <HomePage />
+          <ProtectedRoute>
+            <ConversationsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={PATHS.conversation}
+        element={
+          <ProtectedRoute>
+            <ConversationsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={PATHS.profile}
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
         }
       />
       <Route path="*" element={<Navigate to={PATHS.home} replace />} />

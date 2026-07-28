@@ -26,9 +26,10 @@ export interface IUser {
 export type PrivateFields = 'password' | 'createdAt' | "updatedAt" | 'focusMode';
 export type PublicUser = Omit<IUser, PrivateFields >
 
-export type UpdateUserProfile = {
-  [K in keyof PublicUser]?: PublicUser[K]
-}
+export type UpdateUserProfile = Partial<PublicUser> & {
+  focusMode?: boolean;
+  allowMessageFromNonFriends?: boolean;
+};
 
 export interface UserDocument extends IUser, Document {}
 
