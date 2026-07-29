@@ -11,8 +11,9 @@
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "test:unit": "vitest run tests/unit",
-    "test:integration": "vitest run tests/integration",
+    "test:watch": "vitest",
+    "test:unit": "vitest run unit.test.ts",
+    "test:integration": "vitest run integration.test.ts",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

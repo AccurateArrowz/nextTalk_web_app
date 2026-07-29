@@ -19,7 +19,8 @@
       "@middleware/*": ["middleware/*"],
       "@routes/*": ["routes/*"],
       "@utils/*": ["utils/*"],
-      "@features/*": ["features/*"]
+      "@features/*": ["features/*"],
+      "@/__tests__/*": ["__tests__/*"]
     }
   },
   "include": ["src/**/*.ts"],
