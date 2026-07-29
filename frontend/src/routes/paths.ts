@@ -6,4 +6,5 @@ export const PATHS = {
   conversation: "/conversations/:id",
   profile: "/profile",
   createNewChat: "/create-new-chat",
+  admin: "/admin",
 } as const;

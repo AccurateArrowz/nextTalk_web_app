@@ -61,10 +61,10 @@ export function ConversationsPage() {
               <ConversationList currentUserId={user.id} selectedId={id} />
             )}
           </div>
-          <div className="border-t border-slate-200 p-3">
+          <div className="border-t border-slate-200 p-3 bg-secondary transition-colors hover:bg-[#F5F0EC]">
             <Link
               to={PATHS.profile}
-              className="flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+              className="flex items-center gap-3 rounded-2xl p-2 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/20 bg-slate-100 text-sm font-semibold text-slate-600">
                 {user.avatarUrl ? (

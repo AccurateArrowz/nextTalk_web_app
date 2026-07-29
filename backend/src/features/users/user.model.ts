@@ -28,6 +28,7 @@ const userSchema = new Schema<UserDocument>(
     },
     focusMode: { type: Boolean, default: false },
     allowMessageFromNonFriends: { type: Boolean, default: true },
+    isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
 );

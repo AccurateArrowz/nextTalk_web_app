@@ -81,6 +81,12 @@ class AuthService {
       throw error;
     }
 
+    if (user.isActive === false) {
+      const error = new Error("Account has been banned");
+      (error as Error & { statusCode?: number }).statusCode = 403;
+      throw error;
+    }
+
     const accessToken = this.generateAccessToken(user.id, user.email);
 
     return {
@@ -109,6 +115,12 @@ class AuthService {
     if (!user) {
       const error = new Error("Invalid refresh token");
       (error as Error & { statusCode?: number }).statusCode = 401;
+      throw error;
+    }
+
+    if (user.isActive === false) {
+      const error = new Error("Account has been banned");
+      (error as Error & { statusCode?: number }).statusCode = 403;
       throw error;
     }
 

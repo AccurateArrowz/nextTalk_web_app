@@ -21,6 +21,10 @@ export async function verifyAccessToken(token: string): Promise<AuthenticatedUse
     throw new Error("Invalid token");
   }
 
+  if (user.isActive === false) {
+    throw new Error("User is banned");
+  }
+
   return {
     userId: payload.sub,
     userRole: user.role ?? "user"

@@ -93,37 +93,62 @@ export function HomePage() {
         </header>
   
         <section className="relative z-10 mx-auto max-w-4xl px-6 py-20 md:py-32 flex flex-col items-start gap-8">
-
-
-            <>
-  <div className="rounded-full border border-primary/30 bg-primary/10 px-4 py-2 text-sm text-primary">
-            NexTalk chat application
+          <div className="rounded-full border border-primary/30 bg-primary/10 px-4 py-2 text-sm text-primary font-medium">
+            Real-time messaging, your way
           </div>
+
           <div className="max-w-2xl">
+            <h1 className="text-4xl md:text-5xl font-bold text-slate-900 leading-tight">
+              Chat with control,<br />
+              <span className="text-primary">not compromise</span>
+            </h1>
 
             <p className="mt-6 text-lg md:text-xl text-slate-700 leading-relaxed">
-              "Discover the scaffolded NexTalk client. Experience smooth authentication, beautiful profile customizing, and secure password updates."
+              NexTalk puts you in charge of your conversations. Control who can message you, decide what new group members see, and share files securely—all with real-time updates and AI-powered insights.
             </p>
+
+            <div className="mt-8 space-y-3 text-slate-600">
+              <div className="flex items-start gap-3">
+                <svg className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span>Privacy-first design—only accept messages from friends or anyone, your choice</span>
+              </div>
+              <div className="flex items-start gap-3">
+                <svg className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span>Group control—admins decide if new members see history or start fresh</span>
+              </div>
+              <div className="flex items-start gap-3">
+                <svg className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span>Share files, images, and voice messages instantly with secure cloud storage</span>
+              </div>
+              <div className="flex items-start gap-3">
+                <svg className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span>AI summaries and insights—understand conversations at a glance</span>
+              </div>
+            </div>
           </div>
 
-
-            <div className="flex flex-wrap gap-4 mt-4">
-              <Link
-                to="/register"
-                className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary/90 shadow-lg shadow-primary/20 hover:scale-[1.02] transition-all duration-150"
-                >
-                Get Started
-              </Link>
-              <Link
-                to="/login"
-                className="rounded-full border border-primary px-6 py-3 text-sm font-semibold text-primary hover:bg-primary hover:text-white hover:scale-[1.02] transition-all duration-150"
-                >
-                Sign In
-              </Link>
-            </div>
-                </>
-
-
+          <div className="flex flex-wrap gap-4 mt-8">
+            <Link
+              to="/register"
+              className="rounded-full bg-primary px-8 py-3 text-sm font-semibold text-white hover:bg-primary/90 shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30 hover:scale-[1.02] transition-all duration-150"
+            >
+              Get Started
+            </Link>
+            <Link
+              to="/login"
+              className="rounded-full border border-primary/30 px-8 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:border-primary shadow-sm shadow-slate-200/50 hover:shadow-md hover:shadow-slate-300/50 transition-all duration-150"
+            >
+              Sign In
+            </Link>
+          </div>
         </section>
       </main>
     );

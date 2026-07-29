@@ -19,6 +19,7 @@ export interface IUser {
   status: UserStatus ;
   focusMode: boolean;
   allowMessageFromNonFriends?: boolean;
+  isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

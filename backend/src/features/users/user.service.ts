@@ -15,6 +15,7 @@ export interface AdminCreateUserInput {
   firstName?: string | null;
   lastName?: string | null;
   avatarUrl?: string | null;
+  isActive?: boolean;
   status?: any;
 }
 
@@ -26,6 +27,7 @@ export interface AdminUpdateUserInput {
   firstName?: string | null;
   lastName?: string | null;
   avatarUrl?: string | null;
+  isActive?: boolean;
   status?: any;
 }
 
@@ -155,6 +157,7 @@ class UserService {
       firstName: input.firstName ?? null,
       lastName: input.lastName ?? null,
       avatarUrl: input.avatarUrl ?? null,
+      isActive: input.isActive ?? true,
       status: input.status
     });
 
@@ -200,6 +203,7 @@ class UserService {
       firstName: input.firstName,
       lastName: input.lastName,
       avatarUrl: input.avatarUrl,
+      isActive: input.isActive,
       status: input.status
     };
 

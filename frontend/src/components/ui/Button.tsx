@@ -16,10 +16,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || isLoading}
         className={cn(
           "inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold",
-          "transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-indigo-500",
+          "transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-primary",
           "disabled:cursor-not-allowed disabled:opacity-60",
-          variant === "primary" && "bg-indigo-600 text-white hover:bg-indigo-700",
-          variant === "ghost" && "bg-transparent text-indigo-600 hover:bg-indigo-50",
+          variant === "primary" && "bg-primary text-white hover:bg-primary/90",
+          variant === "ghost" && "bg-transparent text-primary hover:bg-primary/10",
           className,
         )}
         {...props}
