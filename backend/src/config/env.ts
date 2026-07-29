@@ -53,5 +53,15 @@ export const env = {
   gcsSignedUrlExpirySeconds: Number(process.env.GCS_SIGNED_URL_EXPIRY_SECONDS) || 15 * 60,
   // Short-lived read URLs handed out to conversation participants so they can
   // view/download chat attachments stored in the private bucket.
-  gcsReadUrlExpirySeconds: Number(process.env.GCS_READ_URL_EXPIRY_SECONDS) || 5 * 60
+  gcsReadUrlExpirySeconds: Number(process.env.GCS_READ_URL_EXPIRY_SECONDS) || 5 * 60,
+  // AI (OpenRouter) config. Intentionally optional at boot time — only
+  // required once an AI route actually needs the provider, so the rest of
+  // the API keeps working in environments without an OpenRouter key set
+  // (e.g. running unit tests, which mock the provider anyway).
+  openrouterApiKey: process.env.OPENROUTER_API_KEY,
+  openrouterModel: process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free",
+  // How many of the most recent conversation messages get sent to the AI
+  // provider as context, for both summarization and "ask" with a
+  // conversationId. Capped to keep prompts small and bound provider cost.
+  aiMaxContextMessages: Math.min(Number(process.env.AI_MAX_CONTEXT_MESSAGES) || 50, 100)
 };

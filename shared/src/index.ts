@@ -1,5 +1,6 @@
 export * from "./auth.schema.js";
 export * from "./media.schema.js";
+export * from "./ai.schema.js";
 export type * from "./api-response.types.js";
 
 //these schemas are currentl in teh archieve folder 

@@ -468,7 +468,44 @@ Use the conversation message endpoint to fetch a short-lived signed GET URL for 
 }
 ```
 
-### 6. Admin Users
+### 6. AI
+
+Powered by [OpenRouter](https://openrouter.ai) via the Vercel AI SDK. Configure `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` (see `.env.example`) to enable these routes.
+
+| Method | Path | Auth | Description |
+|---|---|---:|---|
+| `POST` | `/api/v1/ai/conversations/:id/summarize` | Yes | Streams a summary of a conversation's most recent messages. |
+| `POST` | `/api/v1/ai/ask` | Yes | Streams an answer to a free-form question, optionally grounded in a conversation's recent messages. |
+
+Both routes:
+- Require the caller to be a participant of `conversationId` (when provided) — same access rules as fetching messages.
+- Only ever send the **last N messages** (`count`, default/cap from `AI_MAX_CONTEXT_MESSAGES`, hard max 100) of a conversation to the AI provider — never the full history.
+- Are rate-limited per user (10 requests/minute) to bound provider cost/abuse.
+- Respond with a **streamed `text/plain` body** (chunked transfer), not a JSON envelope — read the response as a stream on the client.
+
+#### POST /ai/conversations/:id/summarize
+
+```json
+{
+  "count": 30
+}
+```
+`count` is optional (defaults to `AI_MAX_CONTEXT_MESSAGES`, max 100).
+
+#### POST /ai/ask
+
+```json
+{
+  "prompt": "What did we decide about the launch date?",
+  "conversationId": "conv_456",
+  "count": 30
+}
+```
+- `prompt` is required (1-4000 chars).
+- `conversationId` is optional — when provided, the conversation's recent messages are included as context; when omitted, the question is answered standalone.
+- `count` is optional, same semantics as above.
+
+### 7. Admin Users
 
 | Method | Path | Auth | Description |
 |---|---|---:|---|
@@ -479,7 +516,7 @@ Use the conversation message endpoint to fetch a short-lived signed GET URL for 
 | `PATCH` | `/api/v1/admin/users/:id` | Yes, platformAdmin | Update user record. |
 | `DELETE` | `/api/v1/admin/users/:id` | Yes, platformAdmin | Delete a user. |
 
-### 7. Health
+### 8. Health
 
 | Method | Path | Auth | Description |
 |---|---|---:|---|
