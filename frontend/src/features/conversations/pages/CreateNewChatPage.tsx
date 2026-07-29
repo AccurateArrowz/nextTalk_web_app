@@ -415,10 +415,10 @@ export function CreateNewChatPage() {
               )}
 
               {mode === "group" && (
-                <div className="space-y-4">
-                  <h3 className="text-lg font-bold text-slate-900">New group</h3>
+                <div className="space-y-4 text-base">
+                  <h3 className="text-xl font-bold text-slate-900">New group</h3>
                   <div>
-                    <label htmlFor="group-name" className="mb-1 block text-sm font-medium text-slate-700">
+                    <label htmlFor="group-name" className="mb-1 block font-medium text-slate-700">
                       Group name
                     </label>
                     <input
@@ -426,12 +426,12 @@ export function CreateNewChatPage() {
                       value={groupName}
                       onChange={(e) => setGroupName(e.target.value)}
                       placeholder="e.g. Work friends"
-                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
                   <div>
-                    <span className="mb-1 block text-sm font-medium text-slate-700">Invite friends</span>
+                    <span className="mb-1 block font-medium text-slate-700">Invite friends</span>
                     <div className="max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2">
                       {isLoadingFriends ? (
                         <div className="flex items-center justify-center py-6">
@@ -460,7 +460,7 @@ export function CreateNewChatPage() {
                                       initial
                                     )}
                                   </span>
-                                  <span className="min-w-0 flex-1 text-sm font-semibold text-slate-900">
+                                  <span className="min-w-0 flex-1 font-semibold text-slate-900">
                                     {name}
                                   </span>
                                 </label>
@@ -469,19 +469,24 @@ export function CreateNewChatPage() {
                           })}
                         </ul>
                       ) : (
-                        <p className="py-6 text-center text-sm text-slate-500">No friends to invite yet.</p>
+                        <p className="py-6 text-center text-slate-500">No friends to invite yet.</p>
                       )}
                     </div>
                   </div>
 
-                  <label className="flex cursor-pointer items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={allowHistory}
-                      onChange={(e) => setAllowHistory(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 accent-primary text-primary focus:ring-primary"
-                    />
-                    <span className="text-sm text-slate-700">Allow history to new users</span>
+                  <label htmlFor="allow-history" className="flex cursor-pointer items-center gap-3">
+                    <div className="relative inline-flex h-6 w-11 shrink-0 items-center">
+                      <input
+                        id="allow-history"
+                        type="checkbox"
+                        checked={allowHistory}
+                        onChange={(e) => setAllowHistory(e.target.checked)}
+                        className="peer sr-only"
+                      />
+                      <span className="absolute inset-0 rounded-full bg-slate-300 transition peer-checked:bg-primary peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary peer-focus:ring-offset-2" />
+                      <span className="absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow transition-transform duration-200 peer-checked:translate-x-5" />
+                    </div>
+                    <span className="text-slate-700">Allow history to new users</span>
                   </label>
 
                   {groupError && <p className="text-sm text-red-600">{groupError}</p>}
@@ -490,7 +495,7 @@ export function CreateNewChatPage() {
                     type="button"
                     onClick={handleCreateGroup}
                     disabled={isCreatingConversation}
-                    className="w-full rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:opacity-50"
+                    className="w-full rounded-xl bg-primary px-4 py-2 font-semibold text-white transition-colors hover:bg-primary/90 disabled:opacity-50"
                   >
                     {isCreatingConversation ? "Creating…" : "Create group"}
                   </button>

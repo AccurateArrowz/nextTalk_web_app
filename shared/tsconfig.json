@@ -13,6 +13,6 @@
     "sourceMap": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "../archieved_schemas/conversation.schema.ts", "../archieved_schemas/friendship.schema.ts", "../archieved_schemas/health.schema.ts", "../archieved_schemas/message.schema.ts", "../archieved_schemas/user.schema.ts"],
   "exclude": ["dist", "node_modules"]
 }
