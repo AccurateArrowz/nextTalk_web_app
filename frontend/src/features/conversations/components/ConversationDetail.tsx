@@ -29,7 +29,7 @@ function getMediaLabel(type: MessageType): string {
   }
 }
 
-function MessageAttachment({ message }: { message: ConversationMessage }) {
+function MessageAttachment({ message, timestamp }: { message: ConversationMessage; timestamp: string }) {
   const [fetchUrl, { data, isFetching, error }] = useLazyGetMessageMediaUrlQuery();
   const [hasRequested, setHasRequested] = useState(false);
 
@@ -54,13 +54,18 @@ function MessageAttachment({ message }: { message: ConversationMessage }) {
 
   if (message.type === "image") {
     return (
-      <a href={data.readUrl} target="_blank" rel="noopener noreferrer">
+      <a href={data.readUrl} target="_blank" rel="noopener noreferrer" className="relative block">
         <img
           src={data.readUrl}
           alt={message.media?.altText ?? "Shared image"}
-          className="max-h-48 rounded-lg object-cover"
+          className="max-h-48 w-full object-cover"
           loading="lazy"
         />
+        {!message.content && (
+          <span className="absolute bottom-1 right-2 rounded bg-black/40 px-1.5 py-0.5 text-[10px] text-white">
+            {timestamp}
+          </span>
+        )}
       </a>
     );
   }
@@ -91,28 +96,32 @@ function MessageAttachment({ message }: { message: ConversationMessage }) {
 }
 
 function MessageBubble({ message, isOwn }: { message: ConversationMessage; isOwn: boolean }) {
+  const hasMedia = message.type !== "text" && message.media?.url;
+  const isImageOnly = message.type === "image" && !message.content;
+  const timestamp = formatTime(message.createdAt);
+
   return (
     <div className={cn("flex w-full", isOwn ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[75%] space-y-1 rounded-2xl px-4 py-2 text-sm shadow-sm",
+          "max-w-[75%] space-y-1 rounded-2xl text-sm shadow-sm overflow-hidden",
           isOwn ? "rounded-br-none bg-primary text-white" : "rounded-bl-none bg-white text-slate-800"
         )}
       >
-        {message.type !== "text" && message.media?.url && (
-          <div>
-            <MessageAttachment message={message} />
+        {hasMedia && <MessageAttachment message={message} timestamp={timestamp} />}
+        {!isImageOnly && (
+          <div className="px-4 py-2">
+            {message.content && <p className="whitespace-pre-wrap">{message.content}</p>}
+            <span
+              className={cn(
+                "block text-right text-[10px]",
+                isOwn ? "text-white/70" : "text-slate-400"
+              )}
+            >
+              {timestamp}
+            </span>
           </div>
         )}
-        {message.content && <p className="whitespace-pre-wrap">{message.content}</p>}
-        <span
-          className={cn(
-            "block text-right text-[10px]",
-            isOwn ? "text-white/70" : "text-slate-400"
-          )}
-        >
-          {formatTime(message.createdAt)}
-        </span>
       </div>
     </div>
   );

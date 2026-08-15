@@ -15,4 +15,5 @@ httpServer.listen(env.port, "0.0.0.0", () => {
   // Keep startup logging simple and explicit.
   console.log(`Server listening on http://0.0.0.0:${env.port}`);
   console.log(`CORS allowed origins:`, env.clientOrigins);
+  console.log(`OpenRouter API key: ${env.openrouterApiKey ? "loaded" : "not set"}`);
 });

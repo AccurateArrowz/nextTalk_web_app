@@ -3,11 +3,6 @@ import type { LoginUserInput, RegisterUserInput } from "@nexttalk/shared";
 import { useAppSelector } from "@/app/hooks";
 import { useLoginMutation, useLogoutMutation, useRegisterMutation } from "../api/auth.api";
 
-/**
- * Drop-in replacement for the old context-based useAuth(): same shape
- * (status, user, isLoading, login/register/logout), but backed by the auth
- * Redux slice + RTK Query mutations instead of a reducer in a Context.
- */
 export function useAuth() {
   const { status, user } = useAppSelector((state) => state.auth);
   const [loginMutation] = useLoginMutation();

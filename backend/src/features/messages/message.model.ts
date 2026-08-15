@@ -29,7 +29,31 @@ const messageSchema = new Schema(
       },
     ],
 
+    // Per-user "delete for me" records. Kept internal; never exposed to clients.
+    deletedForMe: {
+      type: [
+        {
+          _id: false,
+          userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+          deletedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
+
     deletedAt: { type: Date, default: null },
+
+    reactions: {
+      type: [
+        {
+          _id: false,
+          userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+          emoji: { type: String, required: true },
+          createdAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
   },
   { timestamps: true }
 );
@@ -46,7 +70,32 @@ messageSchema.pre("validate", function (next) {
 
 messageSchema.plugin(normalizeIdPlugin);
 
+// Keep `deletedForMe` internal — it should never leak to other participants
+messageSchema.set("toJSON", {
+  virtuals: true,
+  versionKey: false,
+  transform: (_doc: any, ret: any) => {
+    delete ret._id;
+    delete ret.__v;
+    delete ret.deletedForMe;
+  },
+});
+
+messageSchema.set("toObject", {
+  virtuals: true,
+  versionKey: false,
+  transform: (_doc: any, ret: any) => {
+    delete ret._id;
+    delete ret.__v;
+    delete ret.deletedForMe;
+  },
+});
+
 // Paginating a conversation's message history in reverse-chronological order
 messageSchema.index({ conversationId: 1, createdAt: -1 });
+
+// Support soft-delete visibility filters
+messageSchema.index({ deletedAt: 1 });
+messageSchema.index({ "deletedForMe.userId": 1 });
 
 export const MessageModel = model<any>("Message", messageSchema);

@@ -1,7 +1,6 @@
 # NexTalk — Socket.IO Server Conventions
 
-Rules an AI (or a teammate) should follow when writing or extending Socket.IO
-code in the NexTalk backend. Pairs with `api.md`.
+Rules for writing or extending Socket.IO code in the NexTalk backend. Pairs with `api.md`.
 
 ---
 

@@ -162,11 +162,6 @@ export function CreateNewChatPage() {
     }
   };
 
-  const selfName = user.firstName
-    ? `${user.firstName} ${user.lastName ?? ""}`.trim()
-    : user.username;
-  const selfInitial = (user.firstName?.charAt(0) ?? user.username.charAt(0)).toUpperCase();
-
   const groupIcon = (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
       <path d="M4.5 6.375a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0Zm9 0a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0ZM3 14.625a3.375 3.375 0 0 1 3.375-3.375h1.5A3.375 3.375 0 0 1 11.25 14.625v1.875a.375.375 0 0 1-.375.375h-7.5a.375.375 0 0 1-.375-.375v-1.875ZM15 14.625a3.375 3.375 0 0 1 3.375-3.375h1.5A3.375 3.375 0 0 1 23.25 14.625v1.875a.375.375 0 0 1-.375.375h-7.5a.375.375 0 0 1-.375-.375v-1.875Z" />
@@ -244,24 +239,53 @@ export function CreateNewChatPage() {
           </div>
 
           <div className="flex-1 overflow-y-auto">
-            <button
-              type="button"
-              className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-100"
-            >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/20 bg-slate-100 text-sm font-semibold text-slate-600">
-                {user.avatarUrl ? (
-                  <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  selfInitial
-                )}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-slate-900">
-                  {selfName} (You)
-                </span>
-                <span className="block truncate text-sm text-slate-500">Message yourself</span>
-              </span>
-            </button>
+            {isLoadingFriends && (
+              <div className="flex items-center justify-center py-8">
+                <Spinner />
+              </div>
+            )}
+
+            {!isLoadingFriends &&
+              friends
+                ?.filter((f) => f.friendshipStatus === "accepted")
+                .map((f) => {
+                  const name = f.firstName
+                    ? `${f.firstName} ${f.lastName ?? ""}`.trim()
+                    : f.username;
+                  const initial = (f.firstName?.charAt(0) ?? f.username.charAt(0)).toUpperCase();
+
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      disabled={isCreatingConversation}
+                      onClick={() => handleSelectUser(f.id)}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-100 disabled:opacity-50"
+                    >
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/20 bg-slate-100 text-sm font-semibold text-slate-600">
+                        {f.avatarUrl ? (
+                          <img src={f.avatarUrl} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          initial
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-slate-900">
+                          {name}
+                        </span>
+                        <span className="block truncate text-sm text-slate-500">@{f.username}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+
+            {!isLoadingFriends &&
+              !debouncedQuery &&
+              friends?.filter((f) => f.friendshipStatus === "accepted").length === 0 && (
+                <p className="px-4 py-6 text-sm text-slate-500">
+                  No contacts yet. Add a friend to start chatting.
+                </p>
+              )}
 
             {isLoading && (
               <div className="flex items-center justify-center py-8">

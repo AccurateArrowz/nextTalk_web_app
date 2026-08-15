@@ -284,7 +284,8 @@ class ConversationService {
 
     const query: Record<string, any> = {
       conversationId,
-      deletedAt: null
+      deletedAt: null,
+      deletedForMe: { $not: { $elemMatch: { userId } } }
     };
 
     // Respect participant's message history visibility cutoff

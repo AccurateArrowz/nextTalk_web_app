@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { presenceStateSchema } from "../../archieved_schemas/conversation.schema.js";
+import { presenceStateSchema } from "./conversation.schema.js";
 
 export const friendshipSchema = z.object({
   id: z.string(),

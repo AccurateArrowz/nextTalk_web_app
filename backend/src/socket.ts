@@ -59,9 +59,15 @@ export function initSocketServer(httpServer: HttpServer) {
   });
 
   io.on("connection", (socket) => {
+    console.log("socket connected");
+    console.log("socket connected");
+
+
     socket.on("conversation:join", async (conversationId: string, ack?: (response: unknown) => void) => {
       try {
         const userId = (socket as AuthedSocket).data.userId;
+        console.log("socket connected; userId:", userId);
+
         if (!userId) {
           throw new Error("Unauthorized");
         }

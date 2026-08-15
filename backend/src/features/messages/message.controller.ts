@@ -87,3 +87,79 @@ export async function markMessageRead(
     next(error);
   }
 }
+
+/** DELETE /conversations/:id/messages/:messageId?scope=me|everyone — soft delete a message */
+export async function softDeleteMessage(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const scopeParam = getParamValue(req.query.scope as string | string[] | undefined) ?? "me";
+
+    if (scopeParam !== "me" && scopeParam !== "everyone") {
+      sendError(res, "scope must be 'me' or 'everyone'", 400);
+      return;
+    }
+
+    const scope = scopeParam as "me" | "everyone";
+
+    await messageService.softDeleteMessage(
+      req.userId as string,
+      getParamValue(req.params.messageId) as string,
+      scope
+    );
+
+    sendSuccess(
+      res,
+      null,
+      scope === "me" ? "Message deleted for you" : "Message deleted for everyone"
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** POST /conversations/:id/messages/:messageId/reactions — add a reaction */
+export async function addReaction(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { emoji } = req.body as { emoji?: string };
+
+    if (!emoji || emoji.trim() === "") {
+      sendError(res, "emoji is required", 400);
+      return;
+    }
+
+    const message = await messageService.addReaction(
+      req.userId as string,
+      getParamValue(req.params.messageId) as string,
+      emoji.trim()
+    );
+
+    sendSuccess(res, { message }, "Reaction added");
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** DELETE /conversations/:id/messages/:messageId/reactions — remove the current user's reaction */
+export async function removeReaction(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const message = await messageService.removeReaction(
+      req.userId as string,
+      getParamValue(req.params.messageId) as string
+    );
+
+    sendSuccess(res, { message }, "Reaction removed");
+  } catch (error) {
+    next(error);
+  }
+}

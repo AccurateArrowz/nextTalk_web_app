@@ -9,7 +9,14 @@ import {
   removeParticipant,
   updateConversationSettings
 } from "@features/conversations/conversation.controller.js";
-import { getMessageMediaUrl, markMessageRead, sendMessage } from "@features/messages/message.controller.js";
+import {
+  addReaction,
+  getMessageMediaUrl,
+  markMessageRead,
+  removeReaction,
+  sendMessage,
+  softDeleteMessage
+} from "@features/messages/message.controller.js";
 
 export const conversationRouter = Router();
 
@@ -32,4 +39,7 @@ conversationRouter.patch("/:id/settings", updateConversationSettings);        //
 conversationRouter.get("/:id/messages", getMessages);                        // Paginated history
 conversationRouter.post("/:id/messages", sendMessage);                       // Send message
 conversationRouter.patch("/:id/messages/:messageId/read", markMessageRead);  // Mark as read
+conversationRouter.delete("/:id/messages/:messageId", softDeleteMessage);    // Soft delete (me / everyone)
+conversationRouter.post("/:id/messages/:messageId/reactions", addReaction);  // Add reaction
+conversationRouter.delete("/:id/messages/:messageId/reactions", removeReaction); // Remove reaction
 conversationRouter.get("/:id/messages/:messageId/media-url", getMessageMediaUrl); // Signed read URL for attachment

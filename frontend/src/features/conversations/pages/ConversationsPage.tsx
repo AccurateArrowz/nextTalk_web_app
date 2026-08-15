@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useGetConversationsQuery } from "@/features/conversations/api/conversations.api";
 import { ConversationList } from "@/features/conversations/components/ConversationList";
@@ -9,8 +9,18 @@ import { PATHS } from "@/routes/paths";
 
 export function ConversationsPage() {
   const { id } = useParams();
-  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const { data: conversations, isLoading } = useGetConversationsQuery();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate(PATHS.home, { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
   const selectedConversation = id ? conversations?.find((c) => c.id === id) : undefined;
 
@@ -62,21 +72,38 @@ export function ConversationsPage() {
             )}
           </div>
           <div className="border-t border-slate-200 p-3 bg-secondary transition-colors hover:bg-[#F5F0EC]">
-            <Link
-              to={PATHS.profile}
-              className="flex items-center gap-3 rounded-2xl p-2 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/20 bg-slate-100 text-sm font-semibold text-slate-600">
-                {user.avatarUrl ? (
-                  <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  (user.firstName?.charAt(0) ?? user.username.charAt(0)).toUpperCase()
-                )}
-              </span>
-              <span className="text-sm font-semibold text-slate-900">
-                {user.firstName ? `${user.firstName} ${user.lastName ?? ""}`.trim() : user.username}
-              </span>
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                to={PATHS.profile}
+                className="flex-1 flex items-center gap-3 rounded-2xl p-2 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/20 bg-slate-100 text-sm font-semibold text-slate-600">
+                  {user.avatarUrl ? (
+                    <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    (user.firstName?.charAt(0) ?? user.username.charAt(0)).toUpperCase()
+                  )}
+                </span>
+                <span className="text-sm font-semibold text-slate-900">
+                  {user.firstName ? `${user.firstName} ${user.lastName ?? ""}`.trim() : user.username}
+                </span>
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                aria-label="Logout"
+                title="Logout"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="h-5 w-5"
+                >
+                  <path fillRule="evenodd" d="M16.5 3.75a1.5 1.5 0 0 1 1.5 1.5v13.5a1.5 1.5 0 0 1-1.5 1.5h-6a1.5 1.5 0 0 1-1.5-1.5V15a.75.75 0 0 0-1.5 0v4.5a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V5.25a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3V9A.75.75 0 0 0 9 9V5.25a1.5 1.5 0 0 1 1.5-1.5h6ZM5.78 8.47a.75.75 0 0 0-1.06 0l-3 3a.75.75 0 0 0 0 1.06l3 3a.75.75 0 0 0 1.06-1.06L4.06 12l1.72-1.72a.75.75 0 0 0 0-1.06Z" clipRule="evenodd" />
+                </svg>
+              </button>
+            </div>
           </div>
         </aside>
 

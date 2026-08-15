@@ -275,6 +275,9 @@ All conversation routes require authentication.
 | `GET` | `/api/v1/conversations/:id/messages` | Yes | Fetch paginated message history. |
 | `POST` | `/api/v1/conversations/:id/messages` | Yes | Send a new message. |
 | `PATCH` | `/api/v1/conversations/:id/messages/:messageId/read` | Yes | Mark a message as read. |
+| `DELETE` | `/api/v1/conversations/:id/messages/:messageId?scope=me\|everyone` | Yes | Soft delete a message (for me or everyone). |
+| `POST` | `/api/v1/conversations/:id/messages/:messageId/reactions` | Yes | Add or change a reaction. |
+| `DELETE` | `/api/v1/conversations/:id/messages/:messageId/reactions` | Yes | Remove the current user's reaction. |
 
 #### Create conversation payload
 
@@ -393,6 +396,7 @@ limit=<number>
           "readAt": "2026-07-26T10:30:00.000Z"
         }
       ],
+      "reactions": [],
       "deletedAt": null,
       "createdAt": "2026-07-26T10:30:00.000Z",
       "updatedAt": "2026-07-26T10:30:00.000Z"
@@ -405,6 +409,74 @@ limit=<number>
 **Message types and requirements:**
 - `text`: Requires `content` field. `media` is ignored.
 - `image` / `video` / `audio` / `file`: Requires `media.url`. `content` is optional (for captions/descriptions).
+
+#### Soft delete a message
+
+```text
+DELETE /api/v1/conversations/:id/messages/:messageId?scope=me
+DELETE /api/v1/conversations/:id/messages/:messageId?scope=everyone
+```
+
+- `me` — the message is hidden for the current user only. It remains visible to everyone else.
+- `everyone` — the message is hidden for all participants. Only the original sender or a group admin can use this scope.
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "data": null,
+  "message": "Message deleted for you"
+}
+```
+
+#### Add a reaction
+
+```text
+POST /api/v1/conversations/:id/messages/:messageId/reactions
+```
+
+**Payload:**
+
+```json
+{
+  "emoji": "👍"
+}
+```
+
+Allowed emojis: `👍`, `❤️`, `😂`, `😮`, `😢`, `🎉`
+
+A user can only have one reaction per message. Sending a different emoji replaces the existing one.
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": { ... }
+  },
+  "message": "Reaction added"
+}
+```
+
+#### Remove a reaction
+
+```text
+DELETE /api/v1/conversations/:id/messages/:messageId/reactions
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": { ... }
+  },
+  "message": "Reaction removed"
+}
+```
 
 ### 5. Media
 
@@ -554,6 +626,8 @@ The backend initializes Socket.IO on the same HTTP server used for REST endpoint
 | `typing:stop` | Client → Server | Stop typing broadcast. |
 | `message:new` | Server → Client | New message fan-out for joined conversation members. |
 | `message:read` | Server → Client | Read receipt fan-out for joined conversation members. |
+| `message:deleted` | Server → Client | A message was soft-deleted. |
+| `message:reaction` | Server → Client | A reaction was added or removed. |
 
 #### `conversation:join`
 
@@ -608,11 +682,39 @@ Server broadcast payload:
 }
 ```
 
+#### `message:deleted`
+
+Broadcast when a message is soft-deleted.
+
+```json
+{
+  "messageId": "string",
+  "userId": "string",
+  "scope": "me" | "everyone"
+}
+```
+
+- When `scope` is `"me"`, only the `userId` that deleted it should hide the message locally.
+- When `scope` is `"everyone"`, all clients should remove the message.
+
+#### `message:reaction`
+
+Broadcast when a reaction is added or removed.
+
+```json
+{
+  "messageId": "string",
+  "userId": "string",
+  "emoji": "string",
+  "action": "added" | "removed"
+}
+```
+
 ## Socket usage notes for Flutter and React
 
 - Connect with the current access token in the handshake auth payload.
 - Join the active conversation room after the REST conversation load succeeds.
-- Listen for `message:new`, `message:read`, `typing:start`, and `typing:stop` while the conversation screen is visible.
+- Listen for `message:new`, `message:read`, `message:deleted`, `message:reaction`, `typing:start`, and `typing:stop` while the conversation screen is visible.
 - Unsubscribe or disconnect cleanly when the user leaves the screen or signs out.
 - Reconnect with a fresh access token after refresh or login/logout changes.
 - Do not assume an open socket connection still means the user is authorized. If access changes, refetch or reconnect.

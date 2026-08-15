@@ -5,6 +5,17 @@ export type MessageReadReceipt = {
   readAt: string;
 };
 
+export type MessageReaction = {
+  userId: string;
+  emoji: string;
+  createdAt: string;
+};
+
+export type MessageDeleteRecord = {
+  userId: string;
+  deletedAt: string;
+};
+
 export type MediaMetadata = {
   url: string;
   mimeType: string;
@@ -23,6 +34,12 @@ export type SendMessageInput = {
   media?: MediaMetadata;  // required for non-text types
 };
 
+export type SoftDeleteScope = "me" | "everyone";
+
+export type AddReactionInput = {
+  emoji: string;
+};
+
 export type Message = {
   id: string;
   conversationId: string;
@@ -31,6 +48,7 @@ export type Message = {
   content?: string;
   media?: MediaMetadata;
   readBy: MessageReadReceipt[];
+  reactions: MessageReaction[];
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -52,6 +70,17 @@ export interface IMediaMetadata {
   altText?: string;
 }
 
+export interface IDeletedForMe {
+  userId: Types.ObjectId;
+  deletedAt: Date;
+}
+
+export interface IMessageReaction {
+  userId: Types.ObjectId;
+  emoji: string;
+  createdAt: Date;
+}
+
 export interface IMessage {
   _id: Types.ObjectId;
   conversationId: Types.ObjectId;
@@ -60,7 +89,9 @@ export interface IMessage {
   content?: string;
   media?: IMediaMetadata;
   readBy: IReadBy[];
+  deletedForMe: IDeletedForMe[];
   deletedAt?: Date | null;
+  reactions: IMessageReaction[];
   createdAt: Date;
   updatedAt: Date;
 }
